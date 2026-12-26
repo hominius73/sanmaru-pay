@@ -1,0 +1,2090 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="robots" content="noindex">
+<title>입금 계좌 · 우리은행 000-000 홍길동</title>
+<link rel="icon" href="data:,">
+<style>
+  :root{
+    --green:#1C4634;
+    --green-2:#2A5E48;
+    --green-soft:#E7F0EA;
+    --burgundy:#8C1B22;
+    --burgundy-2:#6E141A;
+    --cream:#FAF7F2;
+    --ink:#14231C;
+    --muted:#5F6E66;
+    --line:#E3DACA;
+    --white:#FFFFFF;
+    --radius:22px;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:rgba(28,70,52,.12);}
+  [hidden]{display:none !important;}
+  html{-webkit-text-size-adjust:100%;text-size-adjust:100%;}
+  body{
+    margin:0;background:var(--cream);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Malgun Gothic","Noto Sans KR","Noto Sans CJK KR",sans-serif;
+    font-size:17px;line-height:1.45;-webkit-font-smoothing:antialiased;
+    padding-bottom:calc(124px + env(safe-area-inset-bottom));
+  }
+  /* 하단 고정 안전 바 위: 스크롤되는 버튼이 뚝 잘리지 않고 부드럽게 사라지도록 그라데이션 */
+  body::after{content:"";position:fixed;left:0;right:0;bottom:0;height:calc(106px + env(safe-area-inset-bottom));background:linear-gradient(to top,rgba(250,247,242,.96) 55%,rgba(250,247,242,0));pointer-events:none;z-index:39;}
+  body.modal-open{overflow:hidden;}
+  button{font:inherit;color:inherit;border:0;background:none;padding:0;margin:0;cursor:pointer;appearance:none;-webkit-appearance:none;}
+  p,h1,h2,h3,h4,ol,ul{margin:0;padding:0;}
+
+  /* ── 상단 헤더 ── */
+  .hero{background:var(--green);color:#fff;text-align:center;padding:22px 16px 17px;}
+  .hero h1{margin-top:0;font-size:clamp(28px,7.8vw,34px);font-weight:900;letter-spacing:-1.2px;line-height:1.15;}
+  .stripe{height:7px;background:var(--burgundy);}
+
+  main{max-width:480px;margin:0 auto;padding:14px 16px 6px;}
+
+  /* ── 카톡·네이버 등 인앱 브라우저 안내 ── */
+  .notice{position:relative;display:none;background:#FFF4D6;border:1.5px solid #E8C96B;color:#5C4500;border-radius:14px;padding:11px 40px 11px 12px;font-size:13.5px;font-weight:700;line-height:1.45;margin-bottom:12px;}
+  .notice.show{display:block;}
+  .notice b{font-weight:900;}
+  .notice .x{position:absolute;top:4px;right:4px;width:36px;height:36px;font-size:20px;font-weight:800;color:#7A5E12;display:grid;place-items:center;}
+
+  /* ── 계좌 카드 ── */
+  .card{background:#fff;border:1.5px solid var(--line);border-radius:var(--radius);box-shadow:0 10px 26px rgba(22,45,34,.08);padding:16px 14px 18px;text-align:center;}
+  /* v6: 카드 맨 위 작은 알약 삭제 — 은행 알약이 카드 맨 위 */
+  .acc-bank{display:inline-block;margin-top:0;padding:2px 14px 3px;border-radius:12px;background:#F1F6F2;border:1px solid #D5E3DA;font-size:26px;font-weight:900;color:var(--green);letter-spacing:-.7px;line-height:1.25;}
+  .acc-number{margin-top:4px;font-size:clamp(30px,9vw,42px);font-weight:900;color:var(--burgundy);letter-spacing:-.7px;line-height:1.22;font-variant-numeric:tabular-nums;font-feature-settings:"tnum";white-space:nowrap;user-select:all;-webkit-user-select:all;}
+  .acc-holder{display:inline-flex;align-items:center;gap:6px;margin-top:6px;padding:3px 13px 3px 4px;border-radius:999px;background:#FFFFFF;border:1.5px solid var(--line);font-size:21px;font-weight:900;color:var(--ink);letter-spacing:-.3px;line-height:1.25;}
+  .acc-holder .k{display:inline-block;font-size:12.5px;font-weight:800;color:var(--green);background:var(--green-soft);padding:3px 8px;border-radius:999px;line-height:1.2;letter-spacing:0;}
+  .acc-amount{display:inline-block;margin-top:10px;padding:6px 14px;border-radius:999px;background:#FBECEC;color:var(--burgundy);font-size:15px;font-weight:800;letter-spacing:-.2px;}
+
+  /* ── 큰 복사 버튼 (그 외 은행 박스 안) ── */
+  .copy-btn{width:100%;min-height:70px;display:flex;align-items:center;justify-content:center;gap:10px;background:var(--green);color:#fff;border-radius:18px;font-size:23px;font-weight:900;letter-spacing:-.6px;box-shadow:0 8px 16px rgba(28,70,52,.22);transition:transform .08s ease,background .15s ease;}
+  .copy-btn:active{transform:scale(.985);}
+  .copy-btn.is-done{background:#1E7A4B;}
+  .copy-btn svg{width:26px;height:26px;flex:none;}
+
+  /* ── 섹션 제목 ── */
+  .sec{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:22px 2px 9px;}
+  .sec h2{flex:none;font-size:18px;font-weight:900;letter-spacing:-.4px;color:var(--ink);}
+
+  /* ── 빠른 이체 3개 ── */
+  .quick{display:flex;flex-direction:column;gap:10px;}
+  .btn-app{width:100%;min-height:70px;display:flex;align-items:center;gap:12px;background:#fff;border:1.5px solid var(--line);border-radius:18px;padding:10px 12px;text-align:left;box-shadow:0 4px 12px rgba(22,45,34,.05);transition:transform .08s ease,background .12s ease;}
+  .btn-app:active{transform:scale(.99);background:#F4F0E8;}
+  /* 앱 배지 글씨체 통일: 한글·영문 모두 같은 굵기·자간·세로 중앙 정렬 */
+  .btn-app .badge,.btn-bank .badge{display:grid;place-items:center;flex:none;font-family:inherit;font-weight:900;line-height:1;letter-spacing:-.3px;text-align:center;white-space:nowrap;font-variant-numeric:tabular-nums;}
+  .btn-app .badge{width:46px;height:46px;border-radius:13px;font-size:15px;}
+  .btn-app .txt{flex:1;min-width:0;display:flex;flex-direction:column;}
+  .btn-app .t1{font-size:19px;font-weight:900;letter-spacing:-.5px;line-height:1.25;}
+  .btn-app .t2{font-size:12px;font-weight:600;color:var(--muted);line-height:1.3;margin-top:1px;}
+  .btn-app .arrow{font-size:26px;font-weight:700;color:#B4A996;flex:none;line-height:1;padding-right:2px;}
+
+  /* ── 은행 앱 그리드 ── */
+  .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;}
+  .btn-bank{min-height:64px;display:flex;align-items:center;gap:9px;background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:9px 9px;text-align:left;box-shadow:0 3px 10px rgba(22,45,34,.04);transition:transform .08s ease,background .12s ease;}
+  .btn-bank:active{transform:scale(.985);background:#F4F0E8;}
+  .btn-bank .badge{width:36px;height:36px;border-radius:10px;font-size:12.5px;}
+  .btn-bank-wide{grid-column:1 / -1;}
+  .btn-bank .txt{flex:1;min-width:0;display:flex;flex-direction:column;}
+  .btn-bank .t1{font-size:16px;font-weight:800;letter-spacing:-.5px;line-height:1.2;white-space:nowrap;}
+  .btn-bank .t2{font-size:11px;font-weight:600;color:var(--muted);line-height:1.25;margin-top:1px;white-space:nowrap;}
+
+  /* ── 그 외 은행 박스 (고대비 테두리) + 박스 안에 큰 계좌번호 복사 버튼 ── */
+  .other-card{margin-top:12px;display:block;width:100%;background:#fff;border:2px solid var(--green);border-radius:18px;padding:12px 13px 13px;text-align:left;box-shadow:0 4px 14px rgba(22,45,34,.10);}
+  .other-card .other-top{display:flex;align-items:center;gap:11px;width:100%;}
+  .other-card .badge{width:46px;height:46px;border-radius:13px;display:grid;place-items:center;flex:none;background:var(--ink);color:#fff;font-weight:900;font-size:13.5px;letter-spacing:-.5px;}
+  .other-card .txt{flex:1;min-width:0;display:flex;flex-direction:column;}
+  .other-card .t1{font-size:19px;font-weight:900;letter-spacing:-.5px;line-height:1.25;color:var(--ink);}
+  .copy-btn-other{margin-top:12px;min-height:70px;font-size:23px;}
+
+  /* 배지 색 (로고 이미지 없이 글자 배지) */
+  .b-toss{background:#0064FF;color:#fff;}
+  .b-kakaopay{background:#FEE500;color:#191600;}
+  .b-kakaobank{background:#FFE812;color:#191600;}
+  .b-shinhan{background:#0046FF;color:#fff;}
+  .b-kb{background:#FFB800;color:#231F20;}
+  .b-woori{background:#0067AC;color:#fff;}
+  .b-nh{background:#008A45;color:#fff;}
+  .b-hana{background:#008485;color:#fff;}
+  .b-ibk{background:#0055A4;color:#fff;}
+  .b-kbank{background:#00A88E;color:#fff;}
+  .b-tossbank{background:#0064FF;color:#fff;}
+
+  /* ── 순서 안내 ── */
+  .steps{margin-top:20px;background:#fff;border:1.5px solid var(--line);border-radius:18px;padding:14px 14px 13px;}
+  .steps h2{font-size:16px;font-weight:900;letter-spacing:-.3px;margin-bottom:9px;}
+  .steps ol{list-style:none;display:flex;flex-direction:column;gap:8px;}
+  .steps li{display:flex;gap:9px;align-items:flex-start;font-size:14.5px;font-weight:700;line-height:1.45;color:#2A3A32;letter-spacing:-.2px;}
+  .steps .num{flex:none;width:22px;height:22px;border-radius:50%;background:var(--green);color:#fff;font-size:12.5px;font-weight:900;display:grid;place-items:center;margin-top:1px;}
+  .steps li b{color:var(--burgundy);font-weight:900;}
+  .steps li b.grn{color:var(--green);}
+
+  .foot{margin:14px 2px 0;display:flex;align-items:center;justify-content:center;gap:1px;font-size:12px;font-weight:600;color:#7A877F;line-height:1.55;}
+  .foot .foot-text{flex:0 1 auto;min-width:0;word-break:keep-all;}
+
+  /* ── 하단 문구 바로 옆: 계좌정보 변경 (글자 없이 작은 아이콘만, 테두리·배경·그림자 없음) ── */
+  .change-icon{flex:none;display:inline-grid;place-items:center;width:34px;height:34px;margin:-5px 0;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;color:#8B9690;}
+  .change-icon:hover,.change-icon:active{color:#5F6E66;}
+  .change-icon svg{width:15px;height:15px;display:block;}
+
+  /* ── 하단 안전 바 (인쇄 안내판과 동일) ── */
+  .safety{position:fixed;left:50%;transform:translateX(-50%);width:min(460px,calc(100% - 20px));bottom:calc(10px + env(safe-area-inset-bottom));z-index:40;background:var(--burgundy);color:#fff;border-radius:16px;box-shadow:0 8px 22px rgba(110,20,26,.32);padding:12px 8px;display:flex;align-items:center;justify-content:center;gap:6px;font-size:clamp(12.5px,3.55vw,15px);font-weight:900;letter-spacing:-.5px;}
+  .safety .it{display:inline-flex;align-items:center;gap:5px;white-space:nowrap;}
+  .safety svg{width:17px;height:17px;flex:none;}
+  .safety .dot{opacity:.55;font-weight:700;}
+
+  /* ── 토스트 ── */
+  .toast{position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom));transform:translate(-50%,16px);z-index:90;width:max-content;max-width:calc(100% - 28px);background:#167A46;color:#fff;font-size:16px;font-weight:800;line-height:1.35;letter-spacing:-.2px;text-align:center;padding:13px 18px;border-radius:16px;box-shadow:0 10px 26px rgba(0,0,0,.22);opacity:0;pointer-events:none;transition:opacity .18s ease,transform .18s ease;}
+  .toast.show{opacity:1;transform:translate(-50%,0);}
+  .toast.warn{background:var(--burgundy-2);}
+
+  /* ── 앱이 안 열렸을 때 안내 시트 ── */
+  .fallback{position:fixed;inset:0;z-index:70;background:rgba(18,28,23,.45);display:flex;align-items:flex-end;justify-content:center;padding:0 14px calc(78px + env(safe-area-inset-bottom));}
+  .fallback[hidden]{display:none;}
+  .fallback-card{width:100%;max-width:452px;background:#fff;border-radius:22px;padding:18px 16px 14px;box-shadow:0 18px 40px rgba(0,0,0,.28);text-align:center;}
+  .fb-icon{font-size:30px;line-height:1;}
+  .fallback-card h3{margin-top:6px;font-size:20px;font-weight:900;letter-spacing:-.4px;}
+  .fallback-card p.fb-text{margin-top:6px;font-size:14.5px;font-weight:700;line-height:1.5;color:#37473F;white-space:pre-line;letter-spacing:-.2px;}
+  .fb-alt{width:100%;min-height:56px;border-radius:15px;background:var(--green);color:#fff;font-size:18px;font-weight:900;margin-top:13px;letter-spacing:-.3px;}
+  .fb-alt:active{background:var(--green-2);}
+  .fb-close{width:100%;min-height:48px;border-radius:14px;background:#F1ECE2;color:#3E4B44;font-size:16px;font-weight:800;margin-top:8px;}
+
+  /* ── 계좌정보 변경 시트 ── */
+  .sheet{position:fixed;inset:0;z-index:80;display:flex;align-items:flex-end;justify-content:center;}
+  .sheet[hidden]{display:none;}
+  .sheet-backdrop{position:absolute;inset:0;background:rgba(18,28,23,.5);}
+  .sheet-card{position:relative;width:min(480px,100%);max-height:calc(100% - 18px);overflow-y:auto;-webkit-overflow-scrolling:touch;background:var(--cream);border-radius:22px 22px 0 0;box-shadow:0 -10px 34px rgba(0,0,0,.28);padding:0 16px calc(22px + env(safe-area-inset-bottom));}
+  .sheet-head{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--cream);padding:16px 0 10px;border-bottom:1.5px solid var(--line);}
+  .sheet-head h3{font-size:20px;font-weight:900;letter-spacing:-.4px;}
+  .sheet-head h3:focus{outline:none;}
+  .sheet-x{width:44px;height:44px;margin-right:-8px;font-size:26px;font-weight:700;color:#4A5A52;display:grid;place-items:center;flex:none;}
+  .sheet-body{padding-top:14px;}
+  .sheet h4{font-size:15.5px;font-weight:900;letter-spacing:-.3px;color:var(--green);margin:0 2px 8px;}
+  .sheet section + section{margin-top:18px;padding-top:16px;border-top:1.5px solid var(--line);}
+  .saved-list{display:flex;flex-direction:column;gap:8px;}
+  .saved-item{display:flex;align-items:center;gap:8px;min-height:58px;background:#fff;border:1.5px solid var(--line);border-radius:15px;padding:8px 8px 8px 11px;text-align:left;box-shadow:0 2px 8px rgba(22,45,34,.04);}
+  .saved-item .saved-pick{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:10px;min-height:42px;text-align:left;padding:0;}
+  .saved-item .saved-pick:active{opacity:.8;}
+  .saved-item .badge{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;flex:none;font-weight:900;font-size:12.5px;letter-spacing:-.3px;}
+  .saved-item .txt{flex:1;min-width:0;display:flex;flex-direction:column;}
+  .saved-item .t1{font-size:16.5px;font-weight:900;letter-spacing:-.4px;line-height:1.2;}
+  .saved-item .t2{font-size:12px;font-weight:600;color:var(--muted);line-height:1.3;margin-top:1px;word-break:break-word;}
+  .saved-item .cur{flex:none;font-size:11.5px;font-weight:900;color:var(--green);background:var(--green-soft);padding:3px 8px;border-radius:999px;white-space:nowrap;}
+  .saved-del{flex:none;min-width:48px;min-height:38px;padding:0 10px;border-radius:11px;background:#F1ECE2;color:#5F6E66;font-size:13.5px;font-weight:800;letter-spacing:-.2px;}
+  .saved-del:active{background:#FBECEC;color:var(--burgundy);}
+  .saved-empty{margin:2px 4px;font-size:13px;font-weight:700;color:var(--muted);line-height:1.5;word-break:keep-all;}
+  /* 저장 목록 아래 아주 작은 회색 안내 (v6) */
+  .saved-note{margin:8px 2px 0;font-size:11px;font-weight:600;color:#9AA59E;line-height:1.45;letter-spacing:-.1px;word-break:keep-all;}
+  .fld{display:block;margin-top:10px;}
+  .fld > span{display:block;font-size:13px;font-weight:800;color:#3E4B44;margin:0 2px 4px;letter-spacing:-.1px;}
+  .fld em{font-style:normal;font-weight:700;color:var(--muted);}
+  .fld select,.fld input{width:100%;min-height:50px;border:1.5px solid #C9BEA9;border-radius:13px;background:#fff;padding:10px 12px;font:inherit;font-size:17px;font-weight:700;color:var(--ink);}
+  .fld input::placeholder{color:#9AA59E;font-weight:600;}
+  .fld select:focus,.fld input:focus{outline:3px solid rgba(28,70,52,.25);border-color:var(--green);}
+  .apply-btn{width:100%;min-height:56px;margin-top:14px;border-radius:15px;background:var(--green);color:#fff;font-size:19px;font-weight:900;letter-spacing:-.3px;box-shadow:0 6px 14px rgba(28,70,52,.22);}
+  .apply-btn:active{background:var(--green-2);}
+  .share-btn{width:100%;min-height:50px;margin-top:8px;border-radius:14px;background:#fff;border:1.5px solid var(--green);color:var(--green);font-size:16px;font-weight:900;letter-spacing:-.2px;}
+  .share-btn:active{background:var(--green-soft);}
+  .reset-btn{width:100%;min-height:46px;margin-top:8px;border-radius:13px;background:#F1ECE2;color:#3E4B44;font-size:15px;font-weight:800;}
+  .edit-note{margin-top:12px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:9px 11px;font-size:12.5px;font-weight:700;line-height:1.45;color:#4A5A52;word-break:keep-all;}
+  .edit-warn{margin-top:10px;background:#FFF4D6;border:1.5px solid #E8C96B;color:#5C4500;border-radius:12px;padding:9px 11px;font-size:13px;font-weight:800;line-height:1.45;word-break:keep-all;}
+  .edit-err{margin-top:10px;background:#FBECEC;border:1.5px solid #E3B4B7;color:var(--burgundy);border-radius:12px;padding:9px 11px;font-size:13.5px;font-weight:800;}
+  .share-out{margin-top:10px;background:#fff;border:1.5px dashed #C9BEA9;border-radius:12px;padding:9px 11px;font-size:12.5px;font-weight:700;color:#2A3A32;word-break:break-all;user-select:all;-webkit-user-select:all;}
+
+  /* ── 저장된 계좌 배지(기타 은행) ── */
+  .b-etc{background:#3E4B44;color:#fff;}
+
+  /* ── 이 계좌로 새 QR 만들기 버튼 ── */
+  .qr-btn{width:100%;min-height:56px;margin-top:8px;border-radius:15px;background:var(--burgundy);color:#fff;font-size:18px;font-weight:900;letter-spacing:-.3px;display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 6px 14px rgba(110,20,26,.22);}
+  .qr-btn:active{background:var(--burgundy-2);}
+  .qr-btn svg{width:22px;height:22px;flex:none;}
+  .qr-hint{margin:7px 2px 0;font-size:12px;font-weight:700;color:var(--muted);text-align:center;line-height:1.4;word-break:keep-all;}
+
+  /* ── QR 미리보기 시트 ── */
+  .qr-sheet{z-index:85;}
+  .qr-sheet .sheet-card{padding-bottom:calc(26px + env(safe-area-inset-bottom));}
+  .qr-body{padding-top:12px;}
+  .qr-body section + section{margin-top:20px;padding-top:18px;border-top:1.5px solid var(--line);}
+  .pv-card{background:#fff;border:1.5px solid var(--line);border-radius:20px;overflow:hidden;box-shadow:0 8px 22px rgba(22,45,34,.08);text-align:center;}
+  .qr-img-card{background:#fff;border:1.5px solid var(--line);border-radius:20px;overflow:hidden;box-shadow:0 8px 22px rgba(22,45,34,.08);}
+  /* QR 카드·입금방법 안내 카드 모두 실제 <img> — 아이폰 길게 눌러 저장 가능하게 터치 콜아웃을 막지 않음 */
+  .qr-card-img{display:block;width:100%;height:auto;-webkit-touch-callout:default;user-select:auto;-webkit-user-select:auto;}
+  .dl-btn{width:100%;min-height:52px;margin-top:10px;border-radius:14px;background:var(--green);color:#fff;font-size:16.5px;font-weight:900;letter-spacing:-.2px;box-shadow:0 5px 12px rgba(28,70,52,.2);}
+  .dl-btn:active{background:var(--green-2);}
+  .dl-note{margin:8px 2px 0;text-align:center;font-size:12px;font-weight:700;color:var(--muted);line-height:1.45;word-break:keep-all;}
+  .back-btn{width:100%;min-height:52px;margin-top:22px;border-radius:15px;background:#F1ECE2;color:#2A3A32;font-size:16px;font-weight:900;letter-spacing:-.2px;}
+  .back-btn:active{background:#E7E0D2;}
+
+
+  @media (max-width:349px){
+    .acc-number{font-size:26px;}
+    .grid{grid-template-columns:1fr;}
+    .sec h2{font-size:16.5px;}
+    .safety{font-size:11.5px;gap:4px;padding:11px 4px;}
+  }
+  @media (prefers-reduced-motion: reduce){
+    *{transition:none !important;}
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <h1>계좌이체 안내</h1>
+</header>
+<div class="stripe"></div>
+
+<main>
+  <div class="notice" id="inAppNotice" role="note">
+    <b>카카오톡·네이버 앱 안에서 보고 계시다면</b><br>
+    오른쪽 위 <b>⋮</b> (또는 <b>···</b>) → <b>다른 브라우저로 열기</b>를 누른 뒤 아래 버튼을 눌러 주세요. 그래야 은행 앱이 열려요.
+    <button type="button" class="x" id="noticeClose" aria-label="안내 닫기">×</button>
+  </div>
+
+  <!-- 계좌 정보 -->
+  <section class="card" aria-label="계좌 정보">
+    <p class="acc-bank" id="accBank">우리은행</p>
+    <p class="acc-number" id="accNumber">000-000</p>
+    <p class="acc-holder"><span class="k">예금주</span><span id="accHolder">홍길동</span></p>
+    <p class="acc-amount" id="accAmount" hidden></p>
+  </section>
+
+  <!-- 빠른 이체 -->
+  <div class="sec">
+    <h2>빠른 이체</h2>
+  </div>
+  <div class="quick">
+    <button type="button" class="btn-app" data-app="toss">
+      <span class="badge b-toss">toss</span>
+      <span class="txt"><span class="t1">토스로 바로 보내기</span><span class="t2">은행·계좌번호가 자동으로 채워져요</span></span>
+      <span class="arrow" aria-hidden="true">›</span>
+    </button>
+    <button type="button" class="btn-app" data-app="kakaopay">
+      <span class="badge b-kakaopay">pay</span>
+      <span class="txt"><span class="t1">카카오페이로 보내기</span><span class="t2">카카오톡에서 송금 화면이 열려요</span></span>
+      <span class="arrow" aria-hidden="true">›</span>
+    </button>
+    <button type="button" class="btn-app" data-app="kakaobank">
+      <span class="badge b-kakaobank">bank</span>
+      <span class="txt"><span class="t1">카카오뱅크 열기</span><span class="t2">송금 → 계좌송금 → 붙여넣기</span></span>
+      <span class="arrow" aria-hidden="true">›</span>
+    </button>
+  </div>
+
+  <!-- 은행 앱 -->
+  <div class="sec">
+    <h2>사용하는 은행 앱 열기</h2>
+  </div>
+  <div class="grid">
+    <button type="button" class="btn-bank" data-app="shinhan">
+      <span class="badge b-shinhan">신한</span>
+      <span class="txt"><span class="t1">신한 슈퍼SOL</span><span class="t2">신한은행</span></span>
+    </button>
+    <button type="button" class="btn-bank" data-app="kb">
+      <span class="badge b-kb">KB</span>
+      <span class="txt"><span class="t1">KB스타뱅킹</span><span class="t2">KB국민은행</span></span>
+    </button>
+    <button type="button" class="btn-bank" data-app="woori">
+      <span class="badge b-woori">우리</span>
+      <span class="txt"><span class="t1">우리WON뱅킹</span><span class="t2">우리은행</span></span>
+    </button>
+    <button type="button" class="btn-bank" data-app="nh">
+      <span class="badge b-nh">NH</span>
+      <span class="txt"><span class="t1">NH올원뱅크</span><span class="t2">NH농협은행</span></span>
+    </button>
+    <button type="button" class="btn-bank" data-app="hana">
+      <span class="badge b-hana">하나</span>
+      <span class="txt"><span class="t1">하나원큐</span><span class="t2">하나은행</span></span>
+    </button>
+    <button type="button" class="btn-bank" data-app="ibk">
+      <span class="badge b-ibk">IBK</span>
+      <span class="txt"><span class="t1">i-ONE뱅크</span><span class="t2">IBK기업은행</span></span>
+    </button>
+    <button type="button" class="btn-bank btn-bank-wide" data-app="kbank">
+      <span class="badge b-kbank">K</span>
+      <span class="txt"><span class="t1">케이뱅크</span><span class="t2">K bank</span></span>
+    </button>
+  </div>
+
+  <!-- 그 외 은행: 고대비 박스 + 박스 안에 큰 계좌번호 복사 버튼 -->
+  <div class="other-card" id="otherCard" role="group" aria-label="그 외 은행 안내">
+    <div class="other-top">
+      <span class="badge" aria-hidden="true">기타</span>
+      <span class="txt">
+        <span class="t1">그 외 은행(새마을금고·우체국 등)</span>
+      </span>
+    </div>
+    <button type="button" class="copy-btn copy-btn-other" id="otherCopyBtn" aria-label="계좌번호 복사">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15H4.5A1.5 1.5 0 0 1 3 13.5v-9A1.5 1.5 0 0 1 4.5 3h9A1.5 1.5 0 0 1 15 4.5V5"/></svg>
+      <span class="copy-label" id="otherCopyLabel">계좌번호 복사</span>
+    </button>
+  </div>
+
+  <!-- 순서 -->
+  <section class="steps" aria-label="이체 순서">
+    <h2>이렇게 진행돼요</h2>
+    <ol>
+      <li><span class="num">1</span><span>위 버튼을 누르면 <b>계좌번호가 복사</b>돼요.</span></li>
+      <li><span class="num">2</span><span>앱이 열리면 <b>받는 분 계좌</b>에 붙여넣어요</span></li>
+      <li><span class="num">3</span><span><b>은행명과 예금주</b>가 맞는지 <b class="grn">확인해요</b></span></li>
+      <li><span class="num">4</span><span><b>금액을 </b><b class="grn">넣고</b><b> 보내요</b></span></li>
+      <li><span class="num">5</span><span><b>이체완료 확인</b><b class="grn">까지!</b></span></li>
+    </ol>
+  </section>
+
+  <!-- 하단 문구 + 바로 옆에 작은 계좌정보 변경 아이콘 -->
+  <div class="foot">
+    <span class="foot-text">광고 없음 · 계좌정보는 이 페이지 밖으로 전송되지 않아요.</span>
+    <button type="button" class="change-icon" id="changeBtn" aria-label="계좌정보 변경" title="계좌정보 변경" aria-haspopup="dialog" aria-controls="changeModal">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h10"/><path d="M18 7h2"/><circle cx="16" cy="7" r="2"/><path d="M4 17h2"/><path d="M10 17h10"/><circle cx="8" cy="17" r="2"/></svg>
+    </button>
+  </div>
+</main>
+
+<!-- 하단 안전 바 -->
+<footer class="safety" role="contentinfo" aria-label="송금 전 확인">
+  <span class="it"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#fff"/><path d="M7 12.4l3.2 3.2L17 8.8" stroke="#8C1B22" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>“은행명·예금주 확인”</span>
+  <span class="dot" aria-hidden="true">·</span>
+  <span class="it"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#fff"/><path d="M7 12.4l3.2 3.2L17 8.8" stroke="#8C1B22" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>“이체완료 확인”</span>
+</footer>
+
+<!-- 토스트 -->
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<!-- 앱이 안 열렸을 때 -->
+<div class="fallback" id="fallback" hidden>
+  <div class="fallback-card" role="dialog" aria-modal="true" aria-labelledby="fbTitle">
+    <p class="fb-icon" aria-hidden="true">📱</p>
+    <h3 id="fbTitle">앱이 열리지 않았나요?</h3>
+    <p class="fb-text" id="fbText"></p>
+    <button type="button" class="fb-alt" id="fbAlt" hidden></button>
+    <button type="button" class="fb-close" id="fbClose">닫기</button>
+  </div>
+</div>
+
+<!-- 계좌정보 변경 시트 -->
+<div class="sheet" id="changeModal" hidden>
+  <div class="sheet-backdrop" id="changeBackdrop"></div>
+  <div class="sheet-card" role="dialog" aria-modal="true" aria-labelledby="changeTitle">
+    <div class="sheet-head">
+      <h3 id="changeTitle" tabindex="-1">계좌정보 변경</h3>
+      <button type="button" class="sheet-x" id="changeClose" aria-label="닫기">×</button>
+    </div>
+    <div class="sheet-body">
+      <section aria-labelledby="savedTitle">
+        <h4 id="savedTitle">저장된 계좌로 바로 바꾸기</h4>
+        <div class="saved-list" id="savedList"></div>
+        <p class="saved-note" id="savedNote">※ 변경·삭제는 현재 브라우저에만 적용돼요 (GitHub 기본값은 유지)</p>
+      </section>
+      <section aria-labelledby="editTitle">
+        <h4 id="editTitle">직접 입력해서 바꾸기</h4>
+        <label class="fld" for="editBank"><span>은행</span>
+          <select id="editBank" name="editBank">
+            <option value="woori">우리은행 (020)</option>
+            <option value="kb">국민은행 (004)</option>
+            <option value="nh">NH농협은행 (011)</option>
+            <option value="shinhan">신한은행 (088)</option>
+            <option value="hana">하나은행 (081)</option>
+            <option value="ibk">IBK기업은행 (003)</option>
+            <option value="kakaobank">카카오뱅크 (090)</option>
+            <option value="kbank">케이뱅크 (089)</option>
+            <option value="tossbank">토스뱅크 (092)</option>
+            <option value="mg">새마을금고 (045)</option>
+            <option value="epost">우체국 (071)</option>
+            <option value="suhyup">수협은행 (007)</option>
+            <option value="shinhyup">신협 (048)</option>
+            <option value="sc">SC제일은행 (023)</option>
+            <option value="citi">한국씨티은행 (027)</option>
+            <option value="dgb">대구은행(iM) (031)</option>
+            <option value="bnk">부산은행 (032)</option>
+            <option value="kj">광주은행 (034)</option>
+            <option value="jb">전북은행 (037)</option>
+            <option value="kn">경남은행 (039)</option>
+            <option value="savings">저축은행 (050)</option>
+          </select>
+        </label>
+        <label class="fld" for="editNumber"><span>계좌번호</span>
+          <input id="editNumber" name="editNumber" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" maxlength="24" placeholder="예: 000-000">
+        </label>
+        <label class="fld" for="editHolder"><span>예금주</span>
+          <input id="editHolder" name="editHolder" type="text" autocomplete="off" maxlength="20" placeholder="예: 홍길동">
+        </label>
+        <label class="fld" for="editAmount"><span>금액·메모 <em>(선택)</em></span>
+          <input id="editAmount" name="editAmount" type="text" autocomplete="off" maxlength="40" placeholder="예: 회비 20,000원">
+        </label>
+        <p class="edit-note" id="editNote">※ 실제 예금주명은 앱에서 이체 전 꼭 확인하세요 (실명조회는 웹페이지에서 지원되지 않아요)</p>
+        <p class="edit-warn" id="editWarn" role="status" hidden></p>
+        <p class="edit-err" id="editErr" role="alert" hidden></p>
+        <button type="button" class="apply-btn" id="applyBtn">계좌이체안내 페이지를 이 계좌로 바꿔줘</button>
+        <button type="button" class="reset-btn" id="resetBtn">기존 계좌로 되돌리기</button>
+        <button type="button" class="share-btn" id="shareBtn">이 계좌로 새 공유링크 만들고 복사하기</button>
+        <p class="share-out" id="shareOut" hidden></p>
+        <button type="button" class="qr-btn" id="qrBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3z"/><path d="M20 14v.01"/><path d="M20 20v.01"/><path d="M14 20v.01"/></svg>
+          <span>이 계좌로 새 QR 만들기</span>
+        </button>
+        <p class="qr-hint">지금 입력된 계좌로 QR 코드와 입금방법 안내 이미지를 만들어요</p>
+      </section>
+    </div>
+  </div>
+</div>
+
+<!-- QR 미리보기 시트 -->
+<div class="sheet qr-sheet" id="qrModal" hidden>
+  <div class="sheet-backdrop" id="qrBackdrop"></div>
+  <div class="sheet-card" role="dialog" aria-modal="true" aria-labelledby="qrTitle">
+    <div class="sheet-head">
+      <h3 id="qrTitle" tabindex="-1">입금계좌 QR · 입금방법 안내</h3>
+      <button type="button" class="sheet-x" id="qrClose" aria-label="닫기">×</button>
+    </div>
+    <div class="sheet-body qr-body">
+      <section aria-label="입금계좌 QR">
+        <div class="pv-card qr-img-card" id="qrCard">
+          <img id="qrCardImg" class="qr-card-img" alt="입금계좌 QR 코드" width="900" height="1090">
+        </div>
+        <button type="button" class="dl-btn" id="qrDownloadBtn">QR 이미지 저장</button>
+        <p class="dl-note" id="qrDlNote">아이폰. 이미지를 길게 눌러 저장하세요 위 버튼을 누르시면 파일에 저장됩니다</p>
+      </section>
+      <section aria-label="입금방법 안내">
+        <div class="pv-card qr-img-card" id="guideCard">
+          <img id="guideCardImg" class="qr-card-img" alt="입금방법 안내" width="1654" height="2339">
+        </div>
+        <button type="button" class="dl-btn" id="guideDownloadBtn">입금방법 이미지 저장</button>
+        <p class="dl-note" id="guideDlNote">아이폰. 이미지를 길게 눌러 저장하세요 위 버튼을 누르시면 파일에 저장됩니다</p>
+      </section>
+      <button type="button" class="back-btn" id="qrBackBtn">← 계좌정보 변경으로 돌아가기</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ══════════════════════════════════════════════════════════════
+     이 파일의 기본 계좌 · 저장된 계좌 프리셋 · 은행 코드
+     · 화면 맨 아래 작은 아이콘(계좌정보 변경)에서 바로 바꿀 수 있습니다.
+     · 해시 주소 #<은행코드>/<계좌 숫자>/<예금주>[/<금액·메모>] 로 열면 그 계좌로 열립니다.
+       (예: #020/000000/%ED%99%8D%EA%B8%B8%EB%8F%99 — 예금주·메모는 항상 퍼센트 인코딩)
+       예전 ?b=&a=&n=&amt= 주소도 그대로 동작합니다.
+     ══════════════════════════════════════════════════════════════ */
+  const DEFAULT_ACCOUNT = {"bank":"woori","number":"000-000","holder":"홍길동","amount":""};
+  const PRESET_SAVED = [];
+  const BANKS = {"woori":{name:"우리은행",tossName:"우리",code:"020"},"kb":{name:"국민은행",tossName:"국민",code:"004"},"nh":{name:"NH농협은행",tossName:"농협",code:"011"},"shinhan":{name:"신한은행",tossName:"신한",code:"088"},"hana":{name:"하나은행",tossName:"하나",code:"081"},"ibk":{name:"IBK기업은행",tossName:"기업",code:"003"},"kakaobank":{name:"카카오뱅크",tossName:"카카오뱅크",code:"090"},"kbank":{name:"케이뱅크",tossName:"케이",code:"089"},"tossbank":{name:"토스뱅크",tossName:"토스뱅크",code:"092"},"mg":{name:"새마을금고",tossName:"새마을금고",code:"045"},"epost":{name:"우체국",tossName:"우체국",code:"071"},"suhyup":{name:"수협은행",tossName:"수협",code:"007"},"shinhyup":{name:"신협",tossName:"신협",code:"048"},"sc":{name:"SC제일은행",tossName:"SC제일은행",code:"023"},"citi":{name:"한국씨티은행",tossName:"씨티",code:"027"},"dgb":{name:"대구은행(iM)",tossName:"대구",code:"031"},"bnk":{name:"부산은행",tossName:"부산",code:"032"},"kj":{name:"광주은행",tossName:"광주",code:"034"},"jb":{name:"전북은행",tossName:"전북",code:"037"},"kn":{name:"경남은행",tossName:"경남",code:"039"},"savings":{name:"저축은행",tossName:"저축은행",code:"050"}};
+  /* ══════════════════════════════════════════════════════════════ */
+  /* 공유·QR용 주소 기준(배포 주소) · 이 브라우저에만 저장되는 저장 계좌 키 */
+  const SHARE_BASE = 'https://hominius73.github.io/sanmaru-pay/';
+  const STORAGE_KEY = 'sanmaru_saved_accounts_v5';
+  const LEGACY_STORAGE_KEY = 'sanmaru_saved_accounts_v4';
+
+  const $ = function (id) { return document.getElementById(id); };
+  const enc = encodeURIComponent;
+  const LOAD_PATH = location.pathname;
+
+  const UA = navigator.userAgent || '';
+  const IS_ANDROID = /Android/i.test(UA);
+  const IS_IOS = /iPhone|iPad|iPod/i.test(UA) || (/Macintosh/i.test(UA) && navigator.maxTouchPoints > 1);
+  const IS_MOBILE = IS_ANDROID || IS_IOS;
+  const IS_IN_APP = /KAKAOTALK|NAVER\(in-app|Instagram|FBAN|FBAV|Line\/|BAND\//i.test(UA);
+
+  function digitsOf(s) { return String(s == null ? '' : s).replace(/\D/g, ''); }
+  function cleanText(s, max) {
+    return String(s == null ? '' : s)
+      .replace(/[\u0000-\u001F\u007F]/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim()
+      .slice(0, max || 60);
+  }
+  function cleanNumber(s) {
+    return String(s == null ? '' : s)
+      .replace(/[^\d-]/g, '')
+      .replace(/-+/g, '-')
+      .replace(/^-+|-+$/g, '')
+      .slice(0, 24);
+  }
+  function bankKeyFrom(v) {
+    const s = String(v == null ? '' : v).trim().toLowerCase();
+    if (!s) return '';
+    if (Object.prototype.hasOwnProperty.call(BANKS, s)) return s;
+    for (const k in BANKS) {
+      if (Object.prototype.hasOwnProperty.call(BANKS, k) && BANKS[k].code === s) return k;
+    }
+    return '';
+  }
+
+  /* ── 현재 화면에 적용된 계좌 ── */
+  let current = {
+    bank: DEFAULT_ACCOUNT.bank,
+    number: DEFAULT_ACCOUNT.number,
+    holder: DEFAULT_ACCOUNT.holder,
+    amount: DEFAULT_ACCOUNT.amount,
+    custom: false
+  };
+
+  function bankInfo() { return BANKS[current.bank] || BANKS.woori; }
+  function curDigits() { return digitsOf(current.number); }
+
+  function isDefaultAccount(acc) {
+    return acc.bank === DEFAULT_ACCOUNT.bank
+      && digitsOf(acc.number) === digitsOf(DEFAULT_ACCOUNT.number)
+      && cleanText(acc.holder, 20) === cleanText(DEFAULT_ACCOUNT.holder, 20)
+      && cleanText(acc.amount, 40) === cleanText(DEFAULT_ACCOUNT.amount, 40);
+  }
+
+  /* ── 계좌번호가 카드 폭을 넘치면 글자를 조금씩 줄여 맞춤 ── */
+  function fitNumber() {
+    const el = $('accNumber');
+    el.style.fontSize = '';
+    let fs = parseFloat(getComputedStyle(el).fontSize) || 32;
+    let guard = 0;
+    while (el.scrollWidth > el.clientWidth + 0.5 && fs > 17 && guard < 40) {
+      fs -= 1;
+      el.style.fontSize = fs + 'px';
+      guard++;
+    }
+  }
+
+  function renderAccount() {
+    const b = bankInfo();
+    const disp = String(current.number);
+    document.title = '입금 계좌 · ' + b.name + ' ' + disp + ' ' + current.holder;
+    $('accBank').textContent = b.name;
+    $('accNumber').textContent = disp;
+    $('accHolder').textContent = current.holder;
+    const amt = $('accAmount');
+    if (current.amount) { amt.textContent = current.amount; amt.hidden = false; }
+    else { amt.textContent = ''; amt.hidden = true; }
+    document.body.dataset.accountCustom = current.custom ? '1' : '0';
+    refreshSavedCur();
+    fitNumber();
+  }
+
+  /* 저장된 계좌 목록의 '사용 중' 표시 갱신 (localStorage 저장 계좌 전체) */
+  function refreshSavedCur() {
+    Array.prototype.forEach.call(document.querySelectorAll('#savedList .saved-item'), function (el) {
+      const cur = el.querySelector('.cur');
+      if (!cur) return;
+      const c = findSaved(el.dataset.cid);
+      const same = !!c && c.bank === current.bank
+        && digitsOf(c.number) === curDigits() && c.holder === current.holder
+        && cleanText(c.amount, 40) === cleanText(current.amount, 40);
+      cur.hidden = !same;
+    });
+  }
+
+  function setAccount(acc, opts) {
+    const key = bankKeyFrom(acc && acc.bank) || DEFAULT_ACCOUNT.bank;
+    const number = cleanNumber(acc && acc.number);
+    const holder = cleanText(acc && acc.holder, 20);
+    const amount = cleanText(acc && acc.amount, 40);
+    if (digitsOf(number).length < 1) return false;
+    const next = { bank: key, number: number, holder: holder, amount: amount, custom: !!(opts && opts.custom) };
+    current = next;
+    renderAccount();
+    return true;
+  }
+
+  /* 주소로 받은 숫자가 저장된 프리셋 계좌와 같으면 하이픈 있는 표시 형식으로 보여 줌 */
+  function formatNumberFor(bank, digits, holder) {
+    for (let i = 0; i < PRESET_SAVED.length; i++) {
+      const p = PRESET_SAVED[i];
+      if (p.bank === bank && digitsOf(p.number) === digits && p.holder === holder) return p.number;
+    }
+    return digits;
+  }
+
+  /* ── 주소(?b=&a=&n=&amt=)로 계좌 불러오기 — 모든 값은 textContent로만 화면에 씀 ── */
+  function applyFromQuery() {
+    let sp;
+    try { sp = new URLSearchParams(location.search); } catch (e) { return false; }
+    if (!sp) return false;
+    const key = bankKeyFrom(sp.get('b'));
+    const digits = digitsOf(sp.get('a'));
+    const holder = cleanText(sp.get('n'), 20);
+    const amount = cleanText(sp.get('amt'), 40);
+    if (!key || digits.length < 6 || digits.length > 20 || !holder) return false;
+    return setAccount({ bank: key, number: formatNumberFor(key, digits, holder), holder: holder, amount: amount }, { custom: true });
+  }
+
+  /* ── 짧은 해시 주소(#020/000000/%ED%99%8D%EA%B8%B8%EB%8F%99[/%EB%A9%94%EB%AA%A8])로 계좌 불러오기 ──
+     · 해시 조각 하나를 안전하게 디코드 — 퍼센트 인코딩(%ED%99%8D...), 한글 원문(홍길동),
+       깨진 % 가 섞인 주소가 와도 절대 예외를 던지지 않음 */
+  function decodeSeg(p) {
+    const s = String(p == null ? '' : p);
+    try { return decodeURIComponent(s); }
+    catch (e) {
+      try { return decodeURIComponent(s.replace(/%(?![0-9A-Fa-f]{2})/g, '%25')); }
+      catch (e2) { return s; }
+    }
+  }
+  function applyFromHash() {
+    const h = location.hash || '';
+    if (h.length < 2) return false;
+    const rawHash = h.charAt(0) === '#' ? h.slice(1) : h;
+    const parts = rawHash.split('/');
+    if (parts.length < 3) return false;
+    const segs = parts.map(decodeSeg);
+    const key = bankKeyFrom(segs[0]);
+    const digits = digitsOf(segs[1]);
+    const holder = cleanText(segs[2], 20);
+    const amount = cleanText(segs.slice(3).join('/'), 40);
+    if (!key || digits.length < 6 || digits.length > 20 || !holder) return false;
+    return setAccount({ bank: key, number: formatNumberFor(key, digits, holder), holder: holder, amount: amount }, { custom: true });
+  }
+
+  /* ══════════════════════════════════════════════════════════════
+     저장된 계좌 — 이 브라우저(localStorage)에만 저장. 서버 전송 없음
+     · localStorage 키: sanmaru_saved_accounts_v5
+     · 처음 열면 예전 v4에 저장해 둔 계좌로 시작 (없으면 빈 목록)
+     · 모든 줄에 '삭제' 버튼이 있고, 삭제하면 목록에서 사라져 다시 채워지지 않음
+     · 저장소가 막힌 환경에서도 try/catch로 페이지 동작에 영향 없음
+     ══════════════════════════════════════════════════════════════ */
+  const MAX_SAVED = 20;
+  let savedList = [];
+  let savedSeq = 0;
+  const BADGE_TEXT = {
+    woori: '우리', kb: 'KB', nh: 'NH', shinhan: '신한', hana: '하나', ibk: 'IBK',
+    kakaobank: '카뱅', kbank: 'K', tossbank: '토스', mg: 'MG', epost: '우체국',
+    suhyup: '수협', shinhyup: '신협', sc: 'SC', citi: '씨티', dgb: 'iM',
+    bnk: '부산', kj: '광주', jb: '전북', kn: '경남', savings: '저축'
+  };
+  const BADGE_CLASS = {
+    woori: 'b-woori', kb: 'b-kb', nh: 'b-nh', shinhan: 'b-shinhan', hana: 'b-hana', ibk: 'b-ibk',
+    kakaobank: 'b-kakaobank', kbank: 'b-kbank', tossbank: 'b-tossbank'
+  };
+
+  function newSavedId() {
+    savedSeq += 1;
+    return 'c' + Date.now().toString(36) + savedSeq.toString(36);
+  }
+  function normalizeSavedItem(x, fallbackId) {
+    if (!x || typeof x !== 'object') return null;
+    const bank = bankKeyFrom(x.bank);
+    if (!bank) return null;
+    const number = cleanNumber(x.number);
+    const holder = cleanText(x.holder, 20);
+    const amount = cleanText(x.amount, 40);
+    if (!digitsOf(number).length || !holder) return null;
+    const id = String(x.id == null ? '' : x.id).replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 40) || fallbackId;
+    return { id: id, bank: bank, number: number, holder: holder, amount: amount };
+  }
+  function parseSavedArray(raw) {
+    let arr = null;
+    try { arr = JSON.parse(raw); } catch (e) { return null; }
+    if (!Array.isArray(arr)) return null;
+    const out = [];
+    for (let i = 0; i < arr.length && out.length < MAX_SAVED; i++) {
+      const item = normalizeSavedItem(arr[i], 's' + i);
+      if (!item) continue;
+      if (out.some(function (o) { return o.id === item.id; })) continue;
+      if (out.some(function (o) { return o.bank === item.bank && digitsOf(o.number) === digitsOf(item.number) && o.holder === item.holder; })) continue;
+      out.push(item);
+    }
+    return out;
+  }
+  function presetItems() {
+    const out = [];
+    PRESET_SAVED.forEach(function (s) {
+      const it = normalizeSavedItem({ id: s.id, bank: s.bank, number: s.number, holder: s.holder, amount: s.amount }, s.id);
+      if (it) out.push(it);
+    });
+    return out;
+  }
+  function seedSavedList() {
+    const out = presetItems();
+    let legacyRaw = null;
+    try { legacyRaw = localStorage.getItem(LEGACY_STORAGE_KEY); } catch (e) { legacyRaw = null; }
+    if (legacyRaw) {
+      const legacy = parseSavedArray(legacyRaw);
+      if (legacy) {
+        legacy.forEach(function (c) {
+          if (out.some(function (o) { return o.bank === c.bank && digitsOf(o.number) === digitsOf(c.number) && o.holder === c.holder; })) return;
+          if (out.length >= MAX_SAVED) return;
+          out.push(c);
+        });
+      }
+    }
+    return out;
+  }
+  function persistSavedList() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(savedList)); } catch (e) { /* 저장소 차단 환경 */ }
+  }
+  function loadSavedList() {
+    let raw = null;
+    let readable = true;
+    try { raw = localStorage.getItem(STORAGE_KEY); } catch (e) { readable = false; }
+    if (!readable || raw === null) {
+      savedList = seedSavedList();
+      if (readable) persistSavedList();
+      return;
+    }
+    const parsed = parseSavedArray(raw);
+    if (parsed) { savedList = parsed; }
+    else { savedList = seedSavedList(); persistSavedList(); }
+  }
+  function findSaved(id) {
+    for (let i = 0; i < savedList.length; i++) if (savedList[i].id === id) return savedList[i];
+    return null;
+  }
+  function upsertSaved(f) {
+    const digits = digitsOf(f.number);
+    for (let i = 0; i < savedList.length; i++) {
+      const c = savedList[i];
+      if (c.bank === f.bank && digitsOf(c.number) === digits && c.holder === f.holder) {
+        c.number = f.number;
+        c.amount = f.amount;
+        persistSavedList();
+        return c;
+      }
+    }
+    const item = { id: newSavedId(), bank: f.bank, number: f.number, holder: f.holder, amount: f.amount };
+    savedList.push(item);
+    while (savedList.length > MAX_SAVED) savedList.shift();
+    persistSavedList();
+    return item;
+  }
+  function removeSaved(id) {
+    savedList = savedList.filter(function (c) { return c.id !== id; });
+    persistSavedList();
+  }
+  function ensureDefaultSaved() {
+    const d = normalizeSavedItem({ bank: DEFAULT_ACCOUNT.bank, number: DEFAULT_ACCOUNT.number, holder: DEFAULT_ACCOUNT.holder, amount: DEFAULT_ACCOUNT.amount }, 'p-default');
+    if (!d) return;
+    const exists = savedList.some(function (c) {
+      return c.bank === d.bank && digitsOf(c.number) === digitsOf(d.number) && c.holder === d.holder;
+    });
+    if (exists) return;
+    let preset = null;
+    for (let i = 0; i < PRESET_SAVED.length; i++) {
+      const p = normalizeSavedItem(PRESET_SAVED[i], PRESET_SAVED[i].id);
+      if (p && p.bank === d.bank && digitsOf(p.number) === digitsOf(d.number) && p.holder === d.holder) { preset = p; break; }
+    }
+    savedList.unshift(preset || d);
+    while (savedList.length > MAX_SAVED) savedList.pop();
+    persistSavedList();
+  }
+  function renderSavedList() {
+    const list = $('savedList');
+    if (!list) return;
+    while (list.firstChild) list.removeChild(list.firstChild);
+    if (!savedList.length) {
+      const empty = document.createElement('p');
+      empty.className = 'saved-empty';
+      empty.id = 'savedEmpty';
+      empty.textContent = '저장된 계좌가 없어요. 아래에서 직접 입력하거나 ‘기존 계좌로 되돌리기’를 누르면 기본 계좌로 돌아가요.';
+      list.appendChild(empty);
+      return;
+    }
+    savedList.forEach(function (c) {
+      const wrap = document.createElement('div');
+      wrap.className = 'saved-item';
+      wrap.dataset.cid = c.id;
+      const pick = document.createElement('button');
+      pick.type = 'button';
+      pick.className = 'saved-pick';
+      const bname = (BANKS[c.bank] && BANKS[c.bank].name) || c.bank;
+      pick.setAttribute('aria-label', bname + ' ' + c.number + ' ' + c.holder + ' 계좌로 바꾸기');
+      const badge = document.createElement('span');
+      badge.className = 'badge ' + (BADGE_CLASS[c.bank] || 'b-etc');
+      badge.setAttribute('aria-hidden', 'true');
+      badge.textContent = BADGE_TEXT[c.bank] || bname.slice(0, 2);
+      const txt = document.createElement('span');
+      txt.className = 'txt';
+      const t1 = document.createElement('span');
+      t1.className = 't1';
+      t1.textContent = bname;
+      const t2 = document.createElement('span');
+      t2.className = 't2';
+      t2.textContent = c.number + ' · ' + c.holder + (c.amount ? ' · ' + c.amount : '');
+      txt.appendChild(t1);
+      txt.appendChild(t2);
+      const cur = document.createElement('span');
+      cur.className = 'cur';
+      cur.hidden = true;
+      cur.textContent = '사용 중';
+      pick.appendChild(badge);
+      pick.appendChild(txt);
+      pick.appendChild(cur);
+      const del = document.createElement('button');
+      del.type = 'button';
+      del.className = 'saved-del';
+      del.setAttribute('aria-label', bname + ' ' + c.number + ' ' + c.holder + ' 저장된 계좌 삭제');
+      del.textContent = '삭제';
+      del.addEventListener('click', function (ev) {
+        ev.preventDefault();
+        ev.stopPropagation();
+        removeSaved(c.id);
+        renderSavedList();
+        refreshSavedCur();
+        showToast('저장된 계좌를 삭제했어요');
+      });
+      pick.addEventListener('click', function () {
+        const item = findSaved(c.id);
+        if (!item) return;
+        const isDef = isDefaultAccount(item);
+        setAccount({ bank: item.bank, number: item.number, holder: item.holder, amount: item.amount }, { custom: !isDef });
+        updateUrlForCurrent();
+        resetCopyLabels();
+        closeModal();
+        showToast(bname + ' ' + item.number + ' 계좌로 바꿨어요');
+      });
+      wrap.appendChild(pick);
+      wrap.appendChild(del);
+      list.appendChild(wrap);
+    });
+    refreshSavedCur();
+  }
+
+  /* ── 딥링크 정의 (출처·확인 상태는 SCHEMES.md 참고) ──
+     ios = 아이폰 커스텀 스킴 / android = 안드로이드 intent URL (앱 없으면 Play 스토어로 안내)
+     toss·kakaopay는 지금 표시 중인 은행 코드·계좌 숫자로 매번 새로 만듭니다. */
+  const APPS = {
+    toss: {
+      type: 'toss',
+      playId: 'viva.republica.toss',
+      fbText: '계좌번호는 이미 복사됐어요.\n토스 앱을 직접 열어 [송금 → 계좌번호 붙여넣기] 해 주세요.'
+    },
+    kakaopay: {
+      type: 'kakaopay',
+      playId: '',
+      fbText: '카카오톡이 안 열리면 카카오페이 앱으로 열어 보세요.\n계좌번호는 이미 복사됐어요. 송금 → 계좌송금 → 붙여넣기',
+      fbAlt: '카카오페이 앱으로 열기',
+      fbAltApp: 'kakaopayapp'
+    },
+    kakaobank: {
+      ios: 'kakaobank://',
+      android: 'intent://home#Intent;scheme=kakaobank;package=com.kakaobank.channel;end',
+      playId: 'com.kakaobank.channel',
+      fbText: '계좌번호는 이미 복사됐어요.\n카카오뱅크 앱에서 [송금 → 계좌송금 → 붙여넣기] 해 주세요.'
+    },
+    shinhan: {
+      ios: 'shinhansol://',
+      android: 'intent://applink#Intent;scheme=shinhansol;package=com.shinhan.sbanking;end',
+      playId: 'com.shinhan.sbanking',
+      fbText: '계좌번호는 이미 복사됐어요.\n신한 슈퍼SOL 앱에서 [송금 → 계좌번호 붙여넣기] 해 주세요.'
+    },
+    kb: {
+      ios: 'kbbank://',
+      android: 'intent://call?cmd=move_to&id=web&url=/mquics?page=#Intent;scheme=kbbank;action=android.intent.action.VIEW;category=android.intent.category.BROWSABLE;package=com.kbstar.kbbank;end',
+      playId: 'com.kbstar.kbbank',
+      fbText: '계좌번호는 이미 복사됐어요.\nKB스타뱅킹 앱에서 [송금 → 계좌번호 붙여넣기] 해 주세요.'
+    },
+    woori: {
+      ios: 'NewSmartPib://',
+      android: 'intent://com.wooribank.smart.npib#Intent;scheme=wooribank;package=com.wooribank.smart.npib;end',
+      playId: 'com.wooribank.smart.npib',
+      fbText: '계좌번호는 이미 복사됐어요.\n우리WON뱅킹 앱에서 [송금 → 계좌번호 붙여넣기] 해 주세요.'
+    },
+    nh: {
+      ios: 'nhallone://',
+      android: 'intent://nhcok#Intent;scheme=nhallone;package=com.nonghyup.nhallonebank;end',
+      playId: 'com.nonghyup.nhallonebank',
+      fbText: 'NH올원뱅크가 안 열리면 NH스마트뱅킹으로 열어 보세요.\n계좌번호는 이미 복사됐어요.',
+      fbAlt: 'NH스마트뱅킹으로 열기',
+      fbAltApp: 'nhsmart'
+    },
+    hana: {
+      ios: 'hanabank-oqf://',
+      android: 'intent://#Intent;scheme=hanabank-oqf;package=com.hanabank.oqf;end',
+      playId: 'com.hanabank.oqf',
+      fbText: '계좌번호는 이미 복사됐어요.\n하나원큐 앱에서 [송금 → 계좌번호 붙여넣기] 해 주세요.'
+    },
+    ibk: {
+      ios: 'ionebank://',
+      android: 'intent://#Intent;scheme=ionebank;package=com.ibk.android.ionebank;end',
+      playId: 'com.ibk.android.ionebank',
+      fbText: '계좌번호는 이미 복사됐어요.\ni-ONE뱅크 앱에서 [송금 → 계좌번호 붙여넣기] 해 주세요.'
+    },
+    kbank: {
+      ios: 'ukbanksmartbankweb://',
+      android: 'intent://ukbanksmartbankweb?{"menuid":"PBKMAN000100"}#Intent;scheme=ukbanksmartbankweb;package=com.kbankwith.smartbank;end',
+      playId: 'com.kbankwith.smartbank',
+      fbText: '계좌번호는 이미 복사됐어요.\n케이뱅크 앱에서 [송금 → 계좌번호 붙여넣기] 해 주세요.'
+    },
+    tossbank: {
+      type: 'toss',
+      playId: 'viva.republica.toss',
+      fbText: '계좌번호는 이미 복사됐어요.\n토스 앱에서 [송금 → 계좌번호 붙여넣기] 해 주세요.'
+    },
+    /* 위 버튼이 안 열렸을 때만 쓰는 대체 앱 */
+    kakaopayapp: {
+      ios: 'kakaopay://home',
+      android: 'intent://home#Intent;scheme=kakaopay;package=com.kakaopay.app;end',
+      playId: 'com.kakaopay.app',
+      fbText: '계좌번호는 이미 복사됐어요.\n카카오톡 → 송금 → 계좌송금 → 붙여넣기 해 주세요.'
+    },
+    nhsmart: {
+      ios: 'newnhsmartbanking://',
+      android: 'intent://#Intent;scheme=newnhsmartbanking;package=nh.smart.banking;end',
+      playId: 'nh.smart.banking',
+      fbText: '계좌번호는 이미 복사됐어요.\nNH스마트뱅킹 앱에서 [송금 → 계좌번호 붙여넣기] 해 주세요.'
+    }
+  };
+
+  function withPlayFallback(u, playId) {
+    if (IS_ANDROID && u && playId && /;end$/.test(u)) {
+      return u.replace(/;end$/, ';S.browser_fallback_url=' +
+        enc('https://play.google.com/store/apps/details?id=' + playId) + ';end');
+    }
+    return u;
+  }
+
+  /* ── 딥링크 주소 만들기 (지금 표시 중인 계좌 기준) ── */
+  function buildUrl(keyOrApp) {
+    const app = (typeof keyOrApp === 'string') ? APPS[keyOrApp] : keyOrApp;
+    if (!app) return '';
+    const b = bankInfo();
+    const d = curDigits();
+    if (app.type === 'toss') {
+      const q = 'bank=' + enc(b.tossName) + '&bankCode=' + b.code + '&accountNo=' + d;
+      return withPlayFallback(
+        IS_ANDROID ? ('intent://send?' + q + '#Intent;scheme=supertoss;package=viva.republica.toss;end')
+                   : ('supertoss://send?' + q),
+        app.playId
+      );
+    }
+    if (app.type === 'kakaopay') {
+      /* 카카오페이 공식 연결 페이지(/t = 카카오톡). 카카오페이 앱에는 money/to/bank 화면이 없어 kakaopay:// 로 열면 '연결할 수 없는 화면입니다'가 뜸 */
+      return 'https://link.kakaopay.com/t/money/to/bank?bank_code=' + b.code + '&bank_account_number=' + d;
+    }
+    const raw = IS_ANDROID ? (app.android || '') : (app.ios || '');
+    return withPlayFallback(raw, app.playId);
+  }
+
+  if (IS_IN_APP) $('inAppNotice').classList.add('show');
+  $('noticeClose').addEventListener('click', function () { $('inAppNotice').classList.remove('show'); });
+
+  /* ── 토스트 ── */
+  let toastTimer = null;
+  function showToast(msg, opts) {
+    const el = $('toast');
+    el.textContent = msg;
+    el.classList.toggle('warn', !!(opts && opts.warn));
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { el.classList.remove('show'); }, (opts && opts.ms) || 3000);
+  }
+
+  /* ── 글자 복사 (최신 API → 예전 방식 순서로 시도) ── */
+  function legacyCopy(text) {
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.contentEditable = 'true';
+      ta.style.position = 'fixed';
+      ta.style.top = '0';
+      ta.style.left = '0';
+      ta.style.width = '1px';
+      ta.style.height = '1px';
+      ta.style.opacity = '0';
+      ta.style.fontSize = '16px';
+      document.body.appendChild(ta);
+      try { ta.focus({ preventScroll: true }); } catch (e) { ta.focus(); }
+      ta.select();
+      ta.setSelectionRange(0, text.length);
+      let ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+      document.body.removeChild(ta);
+      return ok;
+    } catch (e) { return false; }
+  }
+
+  async function copyRaw(text) {
+    try {
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(text);
+        return true;
+      }
+    } catch (e) { /* 권한 거부 등 → 예전 방식으로 */ }
+    return legacyCopy(text);
+  }
+
+  function selectAccountNumber() {
+    try {
+      const range = document.createRange();
+      range.selectNodeContents($('accNumber'));
+      const sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(range);
+    } catch (e) {}
+  }
+
+  /* 카카오페이 버튼은 '은행명 계좌번호'로 복사 (숫자만으로는 붙여넣기가 안 됐음) */
+  function bankAndDigits() { return bankInfo().name + ' ' + curDigits(); }
+
+  async function copyAccount(text) {
+    const ok = await copyRaw(text || curDigits());
+    if (!ok) {
+      selectAccountNumber();
+      showToast('계좌번호를 길게 눌러 직접 복사해 주세요', { warn: true, ms: 3600 });
+    }
+    return ok;
+  }
+
+  /* ── 앱 실행 + 안 열렸을 때 안내 ── */
+  let launchTimer = null;
+  let launchSeq = 0;
+
+  function closeFallback() { clearTimeout(launchTimer); launchSeq++; $('fallback').hidden = true; }
+
+  function showFallback(app) {
+    $('fbText').textContent = app.fbText || '계좌번호는 이미 복사됐어요.\n사용하는 앱을 직접 열어 붙여넣어 주세요.';
+    const alt = $('fbAlt');
+    if (app.fbAlt && app.fbAltApp && APPS[app.fbAltApp]) {
+      alt.textContent = app.fbAlt;
+      alt.hidden = false;
+      alt.dataset.altApp = app.fbAltApp;
+    } else {
+      alt.hidden = true;
+      alt.dataset.altApp = '';
+    }
+    $('fallback').hidden = false;
+  }
+
+  function armFallback(app) {
+    clearTimeout(launchTimer);
+    const seq = ++launchSeq;
+    launchTimer = setTimeout(function () {
+      if (seq !== launchSeq) return;
+      if (document.hidden) return;   // 앱이 실제로 열림
+      showFallback(app);
+    }, IS_MOBILE ? 2400 : 0);
+  }
+
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) { clearTimeout(launchTimer); closeFallback(); }
+  });
+
+  function launchApp(key) {
+    const app = APPS[key];
+    if (!app) return null;
+    const url = buildUrl(app);
+    if (!url) return null;
+
+    // 검증용 기록 (화면에는 보이지 않음)
+    document.body.dataset.lastLaunch = key + '|' + url;
+
+    if (!IS_MOBILE) {
+      showToast('계좌번호가 복사됐어요! 휴대폰에서 누르면 앱이 바로 열려요', { ms: 3200 });
+      return url;
+    }
+
+    closeFallback();
+    try { window.location.href = url; } catch (e) {}
+    armFallback(app);
+    return url;
+  }
+
+  /* ── 계좌번호 복사 버튼 1개: '그 외 은행' 박스 안 큰 버튼 ── */
+  const copyButtons = [
+    { btn: $('otherCopyBtn'), label: $('otherCopyLabel'), timer: null }
+  ];
+  function resetCopyLabels() {
+    copyButtons.forEach(function (c) {
+      clearTimeout(c.timer);
+      c.btn.classList.remove('is-done');
+      c.label.textContent = '계좌번호 복사';
+    });
+  }
+  copyButtons.forEach(function (c) {
+    c.btn.addEventListener('click', async function () {
+      const ok = await copyAccount();
+      if (!ok) return;
+      c.btn.classList.add('is-done');
+      c.label.textContent = '복사 완료!';
+      showToast('복사 완료! 이제 은행 앱에서 붙여넣기 하세요');
+      clearTimeout(c.timer);
+      c.timer = setTimeout(function () {
+        c.btn.classList.remove('is-done');
+        c.label.textContent = '계좌번호 복사';
+      }, 2400);
+    });
+  });
+
+  /* ── 앱 버튼: 계좌번호 먼저 복사 → 앱 열기 ── */
+  function bindAppButton(btn) {
+    btn.addEventListener('click', function () {
+      const key = btn.dataset.app;
+      if (!APPS[key] || btn.dataset.busy === '1') return;
+      btn.dataset.busy = '1';
+
+      const started = Date.now();
+      const run = function () {
+        const wait = Math.max(0, 110 - (Date.now() - started));
+        setTimeout(function () {
+          btn.dataset.busy = '';
+          launchApp(key);
+          if (IS_MOBILE) showToast('계좌번호 복사됨! 앱이 열리면 붙여넣기 해 주세요', { ms: 2600 });
+        }, wait);
+      };
+
+      try { copyAccount(key === 'kakaopay' ? bankAndDigits() : '').then(run, run); } catch (e) { run(); }
+    });
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('[data-app]'), bindAppButton);
+
+  /* ── 안내 시트 버튼 ── */
+  $('fbClose').addEventListener('click', closeFallback);
+  $('fbAlt').addEventListener('click', function () {
+    const key = this.dataset.altApp;
+    if (!key || !APPS[key]) return;
+    const started = Date.now();
+    const run = function () {
+      const wait = Math.max(0, 110 - (Date.now() - started));
+      setTimeout(function () {
+        closeFallback();
+        launchApp(key);
+        if (IS_MOBILE) showToast('계좌번호 복사됨! 앱이 열리면 붙여넣기 해 주세요', { ms: 2600 });
+      }, wait);
+    };
+    try { copyAccount(key === 'kakaopayapp' ? bankAndDigits() : '').then(run, run); } catch (e) { run(); }
+  });
+
+  /* ══════════════════════════════════════════════════════════════
+     아주 작은 QR 코드 생성기 — 외부 라이브러리·네트워크 없음
+     · 표준 QR Code Model 2, 바이트 모드(UTF-8), 버전 1~10, 오류정정 M
+     ══════════════════════════════════════════════════════════════ */
+  const QrGen = (function () {
+    'use strict';
+    const ECC_PER_BLOCK = [0, 10, 16, 26, 18, 24, 16, 18, 22, 22, 26];
+    const NUM_BLOCKS = [0, 1, 1, 1, 2, 2, 4, 4, 4, 5, 5];
+    const ALIGN_POS = [null, [], [6, 18], [6, 22], [6, 26], [6, 30], [6, 34],
+      [6, 22, 38], [6, 24, 42], [6, 26, 46], [6, 28, 50]];
+    const MAX_VERSION = 10;
+
+    function rawDataModules(ver) {
+      let result = (16 * ver + 128) * ver + 64;
+      if (ver >= 2) {
+        const numAlign = Math.floor(ver / 7) + 2;
+        result -= (25 * numAlign - 10) * numAlign - 55;
+        if (ver >= 7) result -= 36;
+      }
+      return result;
+    }
+    function dataCodewords(ver) {
+      return Math.floor(rawDataModules(ver) / 8) - ECC_PER_BLOCK[ver] * NUM_BLOCKS[ver];
+    }
+    function utf8Bytes(str) {
+      const out = [];
+      for (let i = 0; i < str.length; i++) {
+        const c = str.charCodeAt(i);
+        if (c < 0x80) out.push(c);
+        else if (c < 0x800) { out.push(0xC0 | (c >> 6), 0x80 | (c & 0x3F)); }
+        else if (c >= 0xD800 && c <= 0xDBFF && i + 1 < str.length) {
+          const c2 = str.charCodeAt(++i);
+          const cp = 0x10000 + ((c - 0xD800) << 10) + (c2 - 0xDC00);
+          out.push(0xF0 | (cp >> 18), 0x80 | ((cp >> 12) & 0x3F), 0x80 | ((cp >> 6) & 0x3F), 0x80 | (cp & 0x3F));
+        } else {
+          out.push(0xE0 | (c >> 12), 0x80 | ((c >> 6) & 0x3F), 0x80 | (c & 0x3F));
+        }
+      }
+      return out;
+    }
+    function gfMul(x, y) {
+      let z = 0;
+      for (let i = 7; i >= 0; i--) {
+        z = (z << 1) ^ ((z >>> 7) * 0x11D);
+        z ^= ((y >>> i) & 1) * x;
+      }
+      return z & 0xFF;
+    }
+    function rsDivisor(degree) {
+      const res = [];
+      for (let i = 0; i < degree; i++) res.push(0);
+      res[degree - 1] = 1;
+      let root = 1;
+      for (let i = 0; i < degree; i++) {
+        for (let j = 0; j < degree; j++) {
+          res[j] = gfMul(res[j], root);
+          if (j + 1 < degree) res[j] ^= res[j + 1];
+        }
+        root = gfMul(root, 0x02);
+      }
+      return res;
+    }
+    function rsRemainder(data, divisor) {
+      const res = [];
+      for (let i = 0; i < divisor.length; i++) res.push(0);
+      for (let i = 0; i < data.length; i++) {
+        const factor = data[i] ^ res[0];
+        for (let j = 0; j < res.length - 1; j++) res[j] = res[j + 1];
+        res[res.length - 1] = 0;
+        for (let j = 0; j < res.length; j++) res[j] ^= gfMul(divisor[j], factor);
+      }
+      return res;
+    }
+    function addEccAndInterleave(data, ver) {
+      const numBlocks = NUM_BLOCKS[ver];
+      const eccLen = ECC_PER_BLOCK[ver];
+      const rawCw = Math.floor(rawDataModules(ver) / 8);
+      const numShort = numBlocks - (rawCw % numBlocks);
+      const shortLen = Math.floor(rawCw / numBlocks);
+      const divisor = rsDivisor(eccLen);
+      const blocks = [];
+      let k = 0;
+      for (let i = 0; i < numBlocks; i++) {
+        const datLen = shortLen - eccLen + (i < numShort ? 0 : 1);
+        const dat = data.slice(k, k + datLen);
+        k += datLen;
+        const ecc = rsRemainder(dat, divisor);
+        const block = [];
+        for (let j = 0; j < shortLen + 1; j++) block.push(0);
+        for (let j = 0; j < dat.length; j++) block[j] = dat[j];
+        for (let j = 0; j < eccLen; j++) block[block.length - eccLen + j] = ecc[j];
+        blocks.push(block);
+      }
+      const out = [];
+      for (let i = 0; i < blocks[0].length; i++) {
+        for (let j = 0; j < blocks.length; j++) {
+          if (i !== shortLen - eccLen || j >= numShort) out.push(blocks[j][i]);
+        }
+      }
+      return out;
+    }
+
+    function encodeToMatrix(text) {
+      const bytes = utf8Bytes(String(text == null ? '' : text));
+      let version = 0;
+      for (let v = 1; v <= MAX_VERSION; v++) {
+        const countBits = v < 10 ? 8 : 16;
+        if (4 + countBits + bytes.length * 8 <= dataCodewords(v) * 8) { version = v; break; }
+      }
+      if (!version) return null;
+      const capBits = dataCodewords(version) * 8;
+      const bits = [];
+      function appendBits(val, len) {
+        for (let i = len - 1; i >= 0; i--) bits.push((val >>> i) & 1);
+      }
+      appendBits(4, 4);
+      appendBits(bytes.length, version < 10 ? 8 : 16);
+      for (let i = 0; i < bytes.length; i++) appendBits(bytes[i], 8);
+      appendBits(0, Math.min(4, capBits - bits.length));
+      appendBits(0, (8 - (bits.length % 8)) % 8);
+      for (let pad = 0xEC; bits.length < capBits; pad ^= 0xEC ^ 0x11) appendBits(pad, 8);
+      const dataCw = [];
+      for (let i = 0; i < bits.length; i += 8) {
+        let b = 0;
+        for (let j = 0; j < 8; j++) b = (b << 1) | bits[i + j];
+        dataCw.push(b);
+      }
+      const allCw = addEccAndInterleave(dataCw, version);
+      return buildMatrix(version, allCw);
+    }
+
+    function buildMatrix(version, codewords) {
+      const size = version * 4 + 17;
+      const modules = [];
+      const isFn = [];
+      for (let y = 0; y < size; y++) {
+        const r1 = [], r2 = [];
+        for (let x = 0; x < size; x++) { r1.push(false); r2.push(false); }
+        modules.push(r1);
+        isFn.push(r2);
+      }
+      function setFn(x, y, dark) { modules[y][x] = !!dark; isFn[y][x] = true; }
+      function maskBit(mask, x, y) {
+        switch (mask) {
+          case 0: return (x + y) % 2 === 0;
+          case 1: return y % 2 === 0;
+          case 2: return x % 3 === 0;
+          case 3: return (x + y) % 3 === 0;
+          case 4: return (Math.floor(x / 3) + Math.floor(y / 2)) % 2 === 0;
+          case 5: return (x * y) % 2 + (x * y) % 3 === 0;
+          case 6: return ((x * y) % 2 + (x * y) % 3) % 2 === 0;
+          default: return ((x + y) % 2 + (x * y) % 3) % 2 === 0;
+        }
+      }
+      function drawFormat(mask) {
+        const data = mask; /* 오류정정 M = 0b00 */
+        let rem = data;
+        for (let i = 0; i < 10; i++) rem = (rem << 1) ^ ((rem >>> 9) * 0x537);
+        const bits = ((data << 10) | rem) ^ 0x5412;
+        function gb(i) { return ((bits >>> i) & 1) !== 0; }
+        for (let i = 0; i <= 5; i++) setFn(8, i, gb(i));
+        setFn(8, 7, gb(6));
+        setFn(8, 8, gb(7));
+        setFn(7, 8, gb(8));
+        for (let i = 9; i < 15; i++) setFn(14 - i, 8, gb(i));
+        for (let i = 0; i < 8; i++) setFn(size - 1 - i, 8, gb(i));
+        for (let i = 8; i < 15; i++) setFn(8, size - 15 + i, gb(i));
+        setFn(8, size - 8, true);
+      }
+      /* 타이밍 패턴 */
+      for (let i = 0; i < size; i++) { setFn(6, i, i % 2 === 0); setFn(i, 6, i % 2 === 0); }
+      /* 파인더 패턴 3개 */
+      function drawFinder(cx, cy) {
+        for (let dy = -4; dy <= 4; dy++) {
+          for (let dx = -4; dx <= 4; dx++) {
+            const xx = cx + dx, yy = cy + dy;
+            if (xx >= 0 && xx < size && yy >= 0 && yy < size) {
+              const dist = Math.max(Math.abs(dx), Math.abs(dy));
+              setFn(xx, yy, dist !== 2 && dist !== 4);
+            }
+          }
+        }
+      }
+      drawFinder(3, 3);
+      drawFinder(size - 4, 3);
+      drawFinder(3, size - 4);
+      /* 정렬 패턴 */
+      const apos = ALIGN_POS[version];
+      for (let i = 0; i < apos.length; i++) {
+        for (let j = 0; j < apos.length; j++) {
+          if ((i === 0 && j === 0) || (i === 0 && j === apos.length - 1) || (i === apos.length - 1 && j === 0)) continue;
+          const cx = apos[i], cy = apos[j];
+          for (let dy = -2; dy <= 2; dy++) {
+            for (let dx = -2; dx <= 2; dx++) {
+              setFn(cx + dx, cy + dy, Math.max(Math.abs(dx), Math.abs(dy)) !== 1);
+            }
+          }
+        }
+      }
+      /* 형식 정보 자리(임시) · 버전 정보(버전 7 이상) */
+      drawFormat(0);
+      if (version >= 7) {
+        let rem = version;
+        for (let i = 0; i < 12; i++) rem = (rem << 1) ^ ((rem >>> 11) * 0x1F25);
+        const vbits = (version << 12) | rem;
+        for (let i = 0; i < 18; i++) {
+          const bit = ((vbits >>> i) & 1) !== 0;
+          const a = size - 11 + (i % 3);
+          const b = Math.floor(i / 3);
+          setFn(a, b, bit);
+          setFn(b, a, bit);
+        }
+      }
+      /* 데이터 코드워드 배치 */
+      let bi = 0;
+      const totalBits = codewords.length * 8;
+      for (let right = size - 1; right >= 1; right -= 2) {
+        if (right === 6) right = 5;
+        for (let vert = 0; vert < size; vert++) {
+          for (let j = 0; j < 2; j++) {
+            const x = right - j;
+            const upward = ((right + 1) & 2) === 0;
+            const y = upward ? size - 1 - vert : vert;
+            if (!isFn[y][x] && bi < totalBits) {
+              modules[y][x] = ((codewords[bi >>> 3] >>> (7 - (bi & 7))) & 1) !== 0;
+              bi++;
+            }
+          }
+        }
+      }
+      /* 마스크 8개 중 벌점 가장 낮은 것 선택 */
+      const base = [];
+      for (let y = 0; y < size; y++) base.push(modules[y].slice());
+      function penalty(mat) {
+        let result = 0;
+        const lines = [];
+        for (let y = 0; y < size; y++) {
+          let s = '';
+          for (let x = 0; x < size; x++) s += mat[y][x] ? '1' : '0';
+          lines.push(s);
+        }
+        for (let x = 0; x < size; x++) {
+          let s = '';
+          for (let y = 0; y < size; y++) s += mat[y][x] ? '1' : '0';
+          lines.push(s);
+        }
+        for (let li = 0; li < lines.length; li++) {
+          const s = lines[li];
+          let run = 1;
+          for (let i = 1; i <= size; i++) {
+            if (i < size && s.charAt(i) === s.charAt(i - 1)) run++;
+            else { if (run >= 5) result += 3 + (run - 5); run = 1; }
+          }
+          for (let i = 0; i + 11 <= size; i++) {
+            const chunk = s.substr(i, 11);
+            if (chunk === '00001011101' || chunk === '10111010000') result += 40;
+          }
+        }
+        for (let y = 0; y < size - 1; y++) {
+          for (let x = 0; x < size - 1; x++) {
+            const c = mat[y][x];
+            if (c === mat[y][x + 1] && c === mat[y + 1][x] && c === mat[y + 1][x + 1]) result += 3;
+          }
+        }
+        let dark = 0;
+        for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) if (mat[y][x]) dark++;
+        const total = size * size;
+        const k = Math.floor((Math.abs(dark * 20 - total * 10) + total - 1) / total) - 1;
+        if (k > 0) result += k * 10;
+        return result;
+      }
+      let bestMask = 0;
+      let bestScore = Infinity;
+      let bestMat = null;
+      for (let m = 0; m < 8; m++) {
+        for (let y = 0; y < size; y++) modules[y] = base[y].slice();
+        for (let y = 0; y < size; y++) {
+          for (let x = 0; x < size; x++) {
+            if (!isFn[y][x] && maskBit(m, x, y)) modules[y][x] = !modules[y][x];
+          }
+        }
+        drawFormat(m);
+        const sc = penalty(modules);
+        if (sc < bestScore) {
+          bestScore = sc;
+          bestMask = m;
+          bestMat = [];
+          for (let y = 0; y < size; y++) bestMat.push(modules[y].slice());
+        }
+      }
+      return { version: version, size: size, mask: bestMask, modules: bestMat };
+    }
+
+    return { encodeToMatrix: encodeToMatrix };
+  })();
+
+  /* ══════════════════════════════════════════════════════════════
+     QR 미리보기 · 이미지 저장 — 모두 브라우저 안에서만 처리, 서버 호출 없음
+     ══════════════════════════════════════════════════════════════ */
+  const QR_QUIET = 4;
+  const CV_FONT = '"Noto Sans CJK KR","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif';
+  /* v9: 입금방법 안내 이미지(단독 공유·인쇄용)는 위에 버튼이 없으므로
+     'QR 스캔 → 페이지 열기 → 계좌 복사 → 이체' 순서를 스스로 설명하는 6단계
+     · GUIDE_STEPS = 단계별 '줄' 배열 — 문장을 줄 단위로 직접 나눠 어색한 줄바꿈('눌러' 외톨이)을 없앰
+       각 줄 { text, marks: [[강조할 글자, 강조코드], ...], note: true(작은 보조 문구) }
+     · GUIDE_MARK = 강조 코드별 색·굵기·크기 — 절제된 강조(한 줄에 핵심 1~2곳만)
+         n 일반 #14231C 500 · d 굵은 먹색 #14231C 800 · b 버건디 #8C1B22 800
+         a 앰버브라운 #8A5810 800(노란 안내창) · g 초록 #1C4634 800(확인해요·넣고·까지!)
+         m 작은 은은한 버건디 #9A4348 500 44px — '(사진 찍지 마세요)' 보조 문구
+     · 줄바꿈: 1단계 2줄(안내 + 보조) · 2단계 1줄 · 3단계 2줄 · 4~6단계 1줄
+     · 하단 빨간 확인 바는 인쇄용 6장 PDF 와 같은 '“은행명·예금주 확인” · “이체완료 확인”' */
+  const GUIDE_SUB = 'QR 스캔 · 입금방법 안내';
+  const GUIDE_STEPS = [
+    [
+      { text: '기본 카메라로 QR을 선명하게 비춰요', marks: [['기본 카메라로', 'd']] },
+      { text: '(사진 찍지 마세요)', note: true, marks: [['(사진 찍지 마세요)', 'm']] }
+    ],
+    [
+      { text: '화면 위 노란 안내창을 눌러 페이지를 열어요', marks: [['노란 안내창을', 'a']] }
+    ],
+    [
+      { text: '사용하는 은행 앱 버튼을 누르면', marks: [] },
+      { text: '계좌번호가 복사되고 은행앱이 열려요', marks: [['계좌번호가 복사되고', 'b']] }
+    ],
+    [
+      { text: '은행명과 예금주가 맞는지 확인해요', marks: [['은행명과 예금주', 'b'], ['확인해요', 'g']] }
+    ],
+    [
+      { text: '금액을 넣고 보내요', marks: [['넣고', 'g']] }
+    ],
+    [
+      { text: '이체완료 확인까지!', marks: [['까지!', 'g']] }
+    ]
+  ];
+  const GUIDE_MARK = {
+    n: { color: '#14231C', weight: 500, size: 56 },
+    d: { color: '#14231C', weight: 800, size: 56 },
+    b: { color: '#8C1B22', weight: 800, size: 56 },
+    a: { color: '#8A5810', weight: 800, size: 56 },
+    g: { color: '#1C4634', weight: 800, size: 56 },
+    m: { color: '#9A4348', weight: 500, size: 44 }
+  };
+  const SAFETY_TEXT = '“은행명·예금주 확인” · “이체완료 확인”';
+
+  function paintQr(ctx, matrix, x, y, box) {
+    const total = matrix.size + QR_QUIET * 2;
+    const cell = Math.max(1, Math.floor(box / total));
+    const used = cell * total;
+    const ox = x + Math.floor((box - used) / 2);
+    const oy = y + Math.floor((box - used) / 2);
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillRect(ox, oy, used, used);
+    ctx.fillStyle = '#000000';
+    for (let r = 0; r < matrix.size; r++) {
+      for (let c = 0; c < matrix.size; c++) {
+        if (matrix.modules[r][c]) {
+          ctx.fillRect(ox + (c + QR_QUIET) * cell, oy + (r + QR_QUIET) * cell, cell, cell);
+        }
+      }
+    }
+  }
+  /* 더미 계좌로 만든 QR 가운데에 '예시' 표시 — 실제 입금용으로 쓰지 않게 */
+  function paintExampleMark(ctx, x, y, box) {
+    const w = box * 0.4;
+    ctx.save();
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillRect(x + (box - w) / 2, y + (box - w) / 2, w, w);
+    ctx.fillStyle = '#14231C';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    cvFont(ctx, 900, Math.round(box * 0.16));
+    ctx.fillText('예시', x + box / 2, y + box / 2);
+    ctx.restore();
+  }
+  function paintQrCanvas(canvas, matrix) {
+    const px = 512;
+    canvas.width = px;
+    canvas.height = px;
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillRect(0, 0, px, px);
+    paintQr(ctx, matrix, 0, 0, px);
+  }
+
+  function cvFont(ctx, weight, size) { ctx.font = weight + ' ' + size + 'px ' + CV_FONT; }
+  function cvFitSize(ctx, text, weight, size, maxW, minSize) {
+    let s = size;
+    cvFont(ctx, weight, s);
+    while (s > minSize && ctx.measureText(text).width > maxW) { s -= 2; cvFont(ctx, weight, s); }
+    return s;
+  }
+  function cvWrap(ctx, text, maxW) {
+    const words = String(text).split(' ');
+    const lines = [];
+    let cur = '';
+    for (let i = 0; i < words.length; i++) {
+      const next = cur ? (cur + ' ' + words[i]) : words[i];
+      if (!cur || ctx.measureText(next).width <= maxW) cur = next;
+      else { lines.push(cur); cur = words[i]; }
+    }
+    if (cur) lines.push(cur);
+    return lines;
+  }
+  function roundRectPath(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.lineTo(x + w - r, y); ctx.arcTo(x + w, y, x + w, y + r, r);
+    ctx.lineTo(x + w, y + h - r); ctx.arcTo(x + w, y + h, x + w - r, y + h, r);
+    ctx.lineTo(x + r, y + h); ctx.arcTo(x, y + h, x, y + h - r, r);
+    ctx.lineTo(x, y + r); ctx.arcTo(x, y, x + r, y, r);
+    ctx.closePath();
+  }
+
+  /* QR 카드 PNG — 실제 계좌·예금주 그대로 표시, 헤더는 제목만 */
+  function buildQrCardCanvas(state) {
+    const W = 900;
+    const hasAmt = !!(state && state.amount);
+    const H = hasAmt ? 1160 : 1090;
+    const c = document.createElement('canvas');
+    c.width = W; c.height = H;
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillRect(0, 0, W, H);
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#1C4634';
+    ctx.fillRect(0, 0, W, 190);
+    ctx.fillStyle = '#FFFFFF';
+    cvFont(ctx, 900, 76);
+    ctx.fillText('계좌이체 안내', W / 2, 96);
+    ctx.fillStyle = '#8C1B22';
+    ctx.fillRect(0, 190, W, 16);
+    if (state && state.matrix) paintQr(ctx, state.matrix, 150, 236, 600);
+    if (state && state.example) paintExampleMark(ctx, 150, 236, 600);
+    const line = (state && state.accountLine) || '';
+    ctx.fillStyle = '#14231C';
+    cvFitSize(ctx, line, 900, 44, 840, 24);
+    ctx.fillText(line, W / 2, 888);
+    if (hasAmt) {
+      cvFitSize(ctx, state.amount, 800, 32, 800, 20);
+      ctx.fillStyle = '#8C1B22';
+      ctx.fillText(state.amount, W / 2, 952);
+    }
+    ctx.fillStyle = '#8C1B22';
+    roundRectPath(ctx, 60, H - 120, W - 120, 84, 24);
+    ctx.fill();
+    ctx.fillStyle = '#FFFFFF';
+    ctx.textAlign = 'center';
+    cvFont(ctx, 900, 30);
+    ctx.fillText(SAFETY_TEXT, W / 2, H - 120 + 43);
+    c.cardMeta = { height: H, barY: H - 120, barH: 84, safetyText: SAFETY_TEXT };
+    return c;
+  }
+
+  /* 입금방법 안내 카드 PNG — 실제 계좌·이름 없이 6단계 안내만 (화면의 <img id="guideCardImg"> 와 같은 이미지) */
+  function guideTokens(line) {
+    /* 한 줄의 글자를 강조코드별 조각으로 나누되 띄어쓰기 위치는 그대로 유지 */
+    const text = line.text;
+    const marks = line.marks || [];
+    const ranges = [];
+    marks.forEach(function (m) {
+      const bi = text.indexOf(m[0]);
+      if (bi >= 0) ranges.push([bi, bi + m[0].length, m[1]]);
+    });
+    function clsAt(i) {
+      for (let k = 0; k < ranges.length; k++) if (i >= ranges[k][0] && i < ranges[k][1]) return ranges[k][2];
+      return 'n';
+    }
+    const toks = [];
+    let cur = null;
+    for (let i = 0; i < text.length; i++) {
+      const ch = text.charAt(i);
+      if (/\s/.test(ch)) { if (cur) { cur.sp = true; cur = null; } continue; }
+      const c = clsAt(i);
+      if (!cur || cur.g !== c) { cur = { t: ch, g: c, sp: false }; toks.push(cur); }
+      else cur.t += ch;
+    }
+    return toks;
+  }
+  function guideMark(g) { return GUIDE_MARK[g] || GUIDE_MARK.n; }
+  function guideLineText(toks) {
+    let s = '';
+    for (let i = 0; i < toks.length; i++) {
+      if (i > 0 && toks[i - 1].sp) s += ' ';
+      s += toks[i].t;
+    }
+    return s;
+  }
+  function guideMeasure(ctx, toks) {
+    let w = 0;
+    for (let i = 0; i < toks.length; i++) {
+      const mk = guideMark(toks[i].g);
+      cvFont(ctx, mk.weight, mk.size);
+      if (i > 0 && toks[i - 1].sp) w += ctx.measureText(' ').width;
+      w += ctx.measureText(toks[i].t).width;
+    }
+    return w;
+  }
+  function guideWrap(ctx, toks, maxW) {
+    const lines = [];
+    let line = [];
+    for (let i = 0; i < toks.length; i++) {
+      const next = line.concat([toks[i]]);
+      if (!line.length || guideMeasure(ctx, next) <= maxW) line = next;
+      else { lines.push(line); line = [toks[i]]; }
+    }
+    if (line.length) lines.push(line);
+    return lines;
+  }
+  function guideStepLines(ctx, step, maxW) {
+    /* v9: GUIDE_STEPS 의 줄 배열을 그대로 한 줄씩 — 그래도 넘치면 단어 단위로 자동 줄바꿈 */
+    let out = [];
+    for (let p = 0; p < step.length; p++) {
+      const wrapped = guideWrap(ctx, guideTokens(step[p]), maxW);
+      for (let k = 0; k < wrapped.length; k++) {
+        out.push({ toks: wrapped[k], text: guideLineText(wrapped[k]), note: !!step[p].note && k === 0 });
+      }
+    }
+    return out;
+  }
+  /* 입금방법 안내 PNG — A4 세로 합본 포스터(1654×2339, 200dpi · 210:297=√2)
+     · 상단: 실제 스캔 가능한 QR + 계좌정보(은행 · 계좌번호 · 예금주, 메모 있으면 한 줄 더)
+     · 하단: 입금방법 안내 6단계(줄바꿈 2·1·2·1·1·1 — 1단계 보조줄은 작게) + 하단 빨간 확인 바
+     · 화면의 <img id="guideCardImg"> 와 '입금방법 이미지 저장' PNG 가 이 이미지 그대로 */
+  function buildGuideCanvas(state) {
+    const W = 1654;
+    const H = 2339;
+    const st = state || qrState || {};
+    const c = document.createElement('canvas');
+    c.width = W; c.height = H;
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillRect(0, 0, W, H);
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    /* 1) 헤더 — 딥 포레스트 그린 + 버건디 스트라이프 */
+    ctx.fillStyle = '#1C4634';
+    ctx.fillRect(0, 0, W, 260);
+    ctx.fillStyle = '#FFFFFF';
+    cvFont(ctx, 900, 92);
+    ctx.fillText('계좌이체 안내', W / 2, 108);
+    ctx.fillStyle = '#D7E7DD';
+    cvFont(ctx, 700, 36);
+    ctx.fillText(GUIDE_SUB, W / 2, 194);
+    ctx.fillStyle = '#8C1B22';
+    ctx.fillRect(0, 260, W, 18);
+    /* 2) 상단: 실제 스캔 가능한 QR(넓은 여백 포함) + 계좌정보 */
+    const qrBox = 520;
+    const qrX = (W - qrBox) / 2;
+    const qrY = 340;
+    if (st.matrix) paintQr(ctx, st.matrix, qrX, qrY, qrBox);
+    if (st.example) paintExampleMark(ctx, qrX, qrY, qrBox);
+    const line = st.accountLine || '';
+    ctx.fillStyle = '#14231C';
+    cvFitSize(ctx, line, 900, 60, 1454, 28);
+    ctx.fillText(line, W / 2, 938);
+    if (st.amount) {
+      ctx.fillStyle = '#8C1B22';
+      cvFitSize(ctx, st.amount, 800, 44, 1300, 24);
+      ctx.fillText(st.amount, W / 2, 1012);
+    }
+    /* 3) 구분선 */
+    ctx.fillStyle = '#8C1B22';
+    ctx.fillRect(100, 1064, W - 200, 8);
+    /* 4) 하단: 입금방법 안내 6단계 (v9 — 줄 단위 직접 지정 · 절제된 강조 · 1단계 작은 보조줄) */
+    ctx.fillStyle = '#1C4634';
+    cvFont(ctx, 900, 56);
+    ctx.fillText('입금방법 안내', W / 2, 1134);
+    const stepSize = 56;
+    const stepLineH = 68;
+    const noteLineH = 60;
+    const rowGap = 46;
+    const circleX = 250;
+    const circleR = 44;
+    const textX = 338;
+    const maxW = 1554 - textX;
+    const stepLines = GUIDE_STEPS.map(function (step) {
+      return guideStepLines(ctx, step, maxW);
+    });
+    let y = 1212;
+    let maxRight = 0;
+    let lastTextBottom = 0;
+    stepLines.forEach(function (lines, idx) {
+      let contentH = 0;
+      lines.forEach(function (ln) { contentH += ln.note ? noteLineH : stepLineH; });
+      const bh = Math.max(circleR * 2, contentH);
+      const cy = y + bh / 2;
+      ctx.fillStyle = '#1C4634';
+      ctx.beginPath();
+      ctx.arc(circleX, cy, circleR, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#FFFFFF';
+      ctx.textAlign = 'center';
+      cvFont(ctx, 900, 48);
+      ctx.fillText(String(idx + 1), circleX, cy + 2);
+      ctx.textAlign = 'left';
+      let cursor = y + (bh - contentH) / 2;
+      lines.forEach(function (ln) {
+        const lh = ln.note ? noteLineH : stepLineH;
+        const ly = cursor + lh / 2;
+        ln.y = ly;
+        cursor += lh;
+        let x = textX;
+        for (let ti = 0; ti < ln.toks.length; ti++) {
+          const tk = ln.toks[ti];
+          const mk = guideMark(tk.g);
+          cvFont(ctx, mk.weight, mk.size);
+          if (ti > 0 && ln.toks[ti - 1].sp) x += ctx.measureText(' ').width;
+          ctx.fillStyle = mk.color;
+          ctx.fillText(tk.t, x, ly);
+          x += ctx.measureText(tk.t).width;
+          if (x > maxRight) maxRight = x;
+        }
+        const glyphBottom = ly + (ln.note ? GUIDE_MARK.m.size : stepSize) * 0.5;
+        if (glyphBottom > lastTextBottom) lastTextBottom = glyphBottom;
+      });
+      y += bh + rowGap;
+    });
+    /* 5) 하단 빨간 확인 바 — 인쇄 바깥 여백 100px */
+    const barX = 100, barY = 2131, barW = W - 200, barH = 108;
+    ctx.fillStyle = '#8C1B22';
+    roundRectPath(ctx, barX, barY, barW, barH, 30);
+    ctx.fill();
+    ctx.fillStyle = '#FFFFFF';
+    ctx.textAlign = 'center';
+    cvFont(ctx, 900, 50);
+    ctx.fillText(SAFETY_TEXT, W / 2, barY + barH / 2 + 1);
+    c.guideMeta = {
+      width: W, height: H, barX: barX, barY: barY, barW: barW, barH: barH,
+      qrX: qrX, qrY: qrY, qrBox: qrBox, title: '계좌이체 안내',
+      sub: GUIDE_SUB, accountLine: line, amount: st.amount || '',
+      maxRight: Math.round(maxRight), lastTextBottom: Math.round(lastTextBottom), safetyText: SAFETY_TEXT,
+      steps: GUIDE_STEPS.map(function (step, i) {
+        return {
+          text: step.map(function (ln) { return ln.text; }).join(' '),
+          lines: stepLines[i].map(function (ln) { return ln.text; }),
+          notes: stepLines[i].map(function (ln) { return ln.note; }),
+          ys: stepLines[i].map(function (ln) { return Math.round(ln.y); }),
+          runs: stepLines[i].map(function (ln) {
+            return ln.toks.map(function (tk, k) { return { t: tk.t, g: tk.g, sp: k > 0 && ln.toks[k - 1].sp }; });
+          })
+        };
+      })
+    };
+    return c;
+  }
+
+  /* ══════════════════════════════════════════════════════════════
+     계좌정보 변경 시트
+     ══════════════════════════════════════════════════════════════ */
+  const modal = $('changeModal');
+  const qrModal = $('qrModal');
+  let qrState = null;
+
+  function showEditError(msg) {
+    const el = $('editErr');
+    el.textContent = msg;
+    el.hidden = false;
+  }
+  function hideEditError() {
+    const el = $('editErr');
+    el.textContent = '';
+    el.hidden = true;
+  }
+
+  function openModal() {
+    $('editBank').value = current.bank;
+    $('editNumber').value = String(current.number);
+    $('editHolder').value = current.holder;
+    $('editAmount').value = current.amount;
+    hideEditError();
+    refreshNumberWarn();
+    $('shareOut').hidden = true;
+    $('shareOut').textContent = '';
+    renderSavedList();
+    refreshSavedCur();
+    modal.hidden = false;
+    document.body.classList.add('modal-open');
+    /* 은행 <select>에 자동으로 포커스를 주면 모바일 사파리에서 은행 목록이 저절로 떠서
+       화면을 가리므로, 시트 제목으로만 포커스를 옮깁니다. */
+    try { $('changeTitle').focus({ preventScroll: true }); } catch (e) {}
+  }
+  function closeModal() {
+    modal.hidden = true;
+    qrModal.hidden = true;
+    document.body.classList.remove('modal-open');
+  }
+  function closeQrModal() {
+    /* QR 시트만 닫고, 아래에 열려 있는 계좌정보 변경 시트는 그대로 둡니다. */
+    qrModal.hidden = true;
+    if (modal.hidden) document.body.classList.remove('modal-open');
+    try { $('qrBtn').focus({ preventScroll: true }); } catch (e) {}
+  }
+
+  $('changeBtn').addEventListener('click', openModal);
+  $('changeClose').addEventListener('click', closeModal);
+  $('changeBackdrop').addEventListener('click', closeModal);
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape') return;
+    if (!qrModal.hidden) closeQrModal();
+    else if (!modal.hidden) closeModal();
+  });
+
+  /* 직접 입력 형식 확인 — 막지 않고 부드럽게 알려만 줌
+     · 숫자가 하나도 없거나 예금주가 비었을 때만 진행을 막음
+     · 8자리 미만이거나 16자리 초과면 경고만 보여 주고 그대로 적용 가능 */
+  function numberWarn(digits) {
+    if (digits.length > 0 && digits.length < 8) {
+      return '계좌번호가 평소보다 짧아요(' + digits.length + '자리). 자릿수를 한 번 더 확인해 주세요.';
+    }
+    if (digits.length > 16) {
+      return '계좌번호가 평소보다 길어요(' + digits.length + '자리). 자릿수를 한 번 더 확인해 주세요.';
+    }
+    return '';
+  }
+
+  function refreshNumberWarn() {
+    const el = $('editWarn');
+    const raw = $('editNumber').value;
+    const digits = digitsOf(raw);
+    let msg = numberWarn(digits);
+    if (!msg && /[^\d\s-]/.test(raw)) msg = '숫자와 하이픈(-) 외의 글자는 계좌번호에 저장되지 않아요.';
+    el.textContent = msg;
+    el.hidden = !msg;
+    return msg;
+  }
+
+  /* 직접 입력한 값 읽기 · 검사 */
+  function readForm() {
+    const bank = $('editBank').value;
+    const rawNumber = $('editNumber').value;
+    const digits = digitsOf(rawNumber);
+    const number = cleanNumber(rawNumber);
+    const holder = cleanText($('editHolder').value, 20);
+    const amount = cleanText($('editAmount').value, 40);
+    if (!Object.prototype.hasOwnProperty.call(BANKS, bank)) return { error: '은행을 선택해 주세요.' };
+    if (!digits.length) return { error: '계좌번호를 숫자로 입력해 주세요.' };
+    if (!holder) return { error: '예금주 이름을 입력해 주세요.' };
+    const warn = refreshNumberWarn();
+    return { bank: bank, number: number, digits: digits, holder: holder, amount: amount, warn: warn };
+  }
+
+  $('editNumber').addEventListener('input', function () {
+    refreshNumberWarn();
+    hideEditError();
+  });
+
+  /* 짧은 해시 주소 조각: #<은행코드>/<계좌 숫자>/<예금주>[/<금액·메모>]
+     · 예금주·메모를 항상 encodeURIComponent → 주소 전체가 100% ASCII
+       (한글 원문을 주소에 그대로 두면 일부 모바일 앱·웹뷰가 끝 글자를 잘라
+        '홍길동' → '홍길' 처럼 보이는 문제가 있어서 반드시 인코딩해요) */
+  function segText(s) {
+    return enc(String(s == null ? '' : s));
+  }
+  function hashFor(f) {
+    const b = BANKS[f.bank];
+    const digits = f.digits ? f.digits : digitsOf(f.number);
+    const holder = segText(f.holder);
+    const amount = f.amount ? segText(f.amount) : '';
+    return '#' + (b ? b.code : '') + '/' + digits + '/' + holder + (amount ? '/' + amount : '');
+  }
+  function shareUrlFor(f) {
+    return SHARE_BASE + hashFor(f);
+  }
+  function queryFor(f) {
+    return '?b=' + enc(BANKS[f.bank].code) + '&a=' + enc(f.digits) + '&n=' + enc(f.holder)
+      + (f.amount ? '&amt=' + enc(f.amount) : '');
+  }
+
+  function updateUrlForCurrent() {
+    try {
+      if (current.custom) history.replaceState(null, '', LOAD_PATH + hashFor({
+        bank: current.bank, digits: curDigits(), holder: current.holder, amount: current.amount
+      }));
+      else history.replaceState(null, '', LOAD_PATH);
+    } catch (e) { /* file:// 등에서는 주소만 그대로 두고 화면은 정상 동작 */ }
+  }
+
+  /* 계좌이체안내 페이지를 이 계좌로 바꿔줘: 화면·복사·딥링크 즉시 갱신 + 주소 갱신 (형식 경고는 막지 않고 함께 안내)
+     · 바꾼 계좌는 localStorage 저장 목록에도 추가/갱신 */
+  $('applyBtn').addEventListener('click', function () {
+    const f = readForm();
+    if (f.error) { showEditError(f.error); return; }
+    hideEditError();
+    const custom = !isDefaultAccount(f);
+    setAccount({ bank: f.bank, number: f.number, holder: f.holder, amount: f.amount }, { custom: custom });
+    upsertSaved(f);
+    renderSavedList();
+    refreshSavedCur();
+    updateUrlForCurrent();
+    resetCopyLabels();
+    closeModal();
+    if (f.warn) showToast('계좌정보를 바꿨어요. ' + f.warn, { ms: 3600 });
+    else showToast('계좌정보를 바꿨어요. 계좌번호 복사와 앱 열기도 새 계좌로 동작해요');
+  });
+
+  /* 이 계좌로 새 공유링크 만들고 복사하기 — 가장 짧은 해시 주소를 복사하고 아래에 보여 줌 */
+  $('shareBtn').addEventListener('click', async function () {
+    const f = readForm();
+    if (f.error) { showEditError(f.error); return; }
+    hideEditError();
+    const link = shareUrlFor(f);
+    const out = $('shareOut');
+    out.textContent = link;
+    out.hidden = false;
+    const ok = await copyRaw(link);
+    if (ok) showToast('새 공유링크를 복사했어요! 붙여넣어 공유하거나 QR로 만들 수 있어요', { ms: 3200 });
+    else showToast('링크를 복사하지 못했어요. 아래 링크를 길게 눌러 복사해 주세요', { warn: true, ms: 3600 });
+  });
+
+  /* 기존 계좌로 되돌리기 — 기본 계좌로 되돌리고 주소의 계좌 지정을 지움 */
+  $('resetBtn').addEventListener('click', function () {
+    setAccount(DEFAULT_ACCOUNT, { custom: false });
+    try { history.replaceState(null, '', LOAD_PATH); } catch (e) {}
+    ensureDefaultSaved();
+    renderSavedList();
+    refreshSavedCur();
+    resetCopyLabels();
+    closeModal();
+    showToast('기존 계좌로 되돌렸어요');
+  });
+
+  /* ── 이 계좌로 새 QR 만들기: 지금 입력된 계좌로 미리보기(QR 이미지 · 입금방법 안내) 열기
+     · QR 카드와 입금방법 안내 카드 모두 실제 <img src="data:image/png;base64,..."> 로 그려서
+       아이폰에서 길게 눌러 저장 가능 · '이미지 저장' 버튼은 그 화면 이미지와 같은 PNG 를 저장
+     · 아래에 열려 있는 '계좌정보 변경' 시트는 그대로 두고 그 위에 겹쳐 엽니다 ── */
+  function openQrPreviewFromForm() {
+    const f = readForm();
+    if (f.error) { showEditError(f.error); return false; }
+    hideEditError();
+    const url = shareUrlFor(f);
+    const matrix = QrGen.encodeToMatrix(url);
+    if (!matrix) {
+      showToast('QR로 만들기에 내용이 너무 길어요. 금액·메모를 짧게 줄여 주세요', { warn: true, ms: 3600 });
+      return false;
+    }
+    const b = BANKS[f.bank];
+    const accountLine = b.name + ' · ' + f.number + ' · ' + f.holder;
+    qrState = {
+      url: url, bank: f.bank, bankName: b.name, number: f.number, digits: f.digits,
+      holder: f.holder, amount: f.amount, accountLine: accountLine, matrix: matrix,
+      example: f.digits === digitsOf(DEFAULT_ACCOUNT.number),
+      cardDataUrl: '', guideDataUrl: ''
+    };
+    const cardCanvas = buildQrCardCanvas(qrState);
+    const dataUrl = cardCanvas.toDataURL('image/png');
+    qrState.cardDataUrl = dataUrl;
+    const img = $('qrCardImg');
+    img.src = dataUrl;
+    img.alt = (qrState.example ? '예시용 ' : '') + '입금계좌 QR 코드 · ' + accountLine;
+    img.width = cardCanvas.width;
+    img.height = cardCanvas.height;
+    /* v7: 입금방법 안내도 실제 <img> — 아이폰 길게 눌러 저장 + 버튼 저장과 같은 PNG */
+    const guideCanvas = buildGuideCanvas(qrState);
+    const guideUrl = guideCanvas.toDataURL('image/png');
+    qrState.guideDataUrl = guideUrl;
+    const gimg = $('guideCardImg');
+    gimg.src = guideUrl;
+    gimg.width = guideCanvas.width;
+    gimg.height = guideCanvas.height;
+    qrModal.hidden = false;
+    document.body.classList.add('modal-open');
+    try { qrModal.querySelector('.sheet-card').scrollTop = 0; } catch (e) {}
+    try { $('qrTitle').focus({ preventScroll: true }); } catch (e) {}
+    return true;
+  }
+
+  function downloadDataUrl(dataUrl, filename) {
+    try {
+      if (!dataUrl) return false;
+      const a = document.createElement('a');
+      a.href = dataUrl;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      showToast('이미지 저장을 시작했어요');
+      return true;
+    } catch (e) {
+      showToast('이미지를 저장하지 못했어요. 길게 눌러 저장해 주세요', { warn: true });
+      return false;
+    }
+  }
+
+  $('qrBtn').addEventListener('click', openQrPreviewFromForm);
+  $('qrClose').addEventListener('click', closeQrModal);
+  $('qrBackdrop').addEventListener('click', closeQrModal);
+  $('qrBackBtn').addEventListener('click', closeQrModal);
+  $('qrDownloadBtn').addEventListener('click', function () {
+    if (!qrState) return;
+    downloadDataUrl(qrState.cardDataUrl, 'sanmaru-pay-qr.png');
+  });
+  $('guideDownloadBtn').addEventListener('click', function () {
+    if (!qrState) return;
+    downloadDataUrl(qrState.guideDataUrl, 'sanmaru-pay-guide.png');
+  });
+
+  window.addEventListener('resize', fitNumber);
+
+  /* 저장된 계좌 불러오기(localStorage) → 목록에 표시 */
+  loadSavedList();
+  /* 없앤 옛 프리셋을 이미 저장해 둔 브라우저에서도 지움 — 직접 입력한 계좌는 id가 달라 그대로 둠 */
+  ['p-woori', 'p-kb', 'p-nh', 'p-kakao'].forEach(removeSaved);
+  renderSavedList();
+
+  /* ── 시작: 해시 주소(#020/...) → 예전 주소(?b=...) → 기본 계좌 순서 ── */
+  if (!applyFromHash() && !applyFromQuery()) {
+    setAccount(DEFAULT_ACCOUNT, { custom: false });
+  }
+
+  /* ── 검증용 훅 (페이지 동작에는 영향 없음) ── */
+  window.SanmaruPay = {
+    get account() {
+      const b = bankInfo();
+      return {
+        bank: current.bank, bankName: b.name, code: b.code, tossName: b.tossName,
+        digits: curDigits(), display: String(current.number), holder: current.holder,
+        amountLabel: current.amount, custom: current.custom, defaultBank: DEFAULT_ACCOUNT.bank
+      };
+    },
+    isAndroid: IS_ANDROID, isIOS: IS_IOS, isMobile: IS_MOBILE, inApp: IS_IN_APP,
+    apps: APPS, banks: BANKS, presets: PRESET_SAVED,
+    buildUrl: buildUrl,
+    shareUrlFor: shareUrlFor,
+    hashFor: hashFor,
+    storageKey: STORAGE_KEY,
+    get savedList() { return savedList.slice(); },
+    get qr() {
+      if (!qrState) return null;
+      return {
+        url: qrState.url, bank: qrState.bank, bankName: qrState.bankName, number: qrState.number,
+        holder: qrState.holder, amount: qrState.amount, accountLine: qrState.accountLine,
+        version: qrState.matrix.version, size: qrState.matrix.size, dataUrl: qrState.cardDataUrl,
+        guideDataUrl: qrState.guideDataUrl
+      };
+    },
+    qrEncodeText: function (t) { return QrGen.encodeToMatrix(t); },
+    buildQrCardCanvas: function () { return qrState ? buildQrCardCanvas(qrState) : null; },
+    buildGuideCanvas: buildGuideCanvas
+  };
+})();
+</script>
+</body>
+</html>
