@@ -7,7 +7,7 @@
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="robots" content="noindex">
-<title>입금 계좌 · 우리은행 000-000 홍길동</title>
+<title>계좌이체 안내</title>
 <link rel="icon" href="data:,">
 <style>
   :root{
@@ -183,7 +183,7 @@
   .fld select,.fld input{width:100%;min-height:50px;border:1.5px solid #C9BEA9;border-radius:13px;background:#fff;padding:10px 12px;font:inherit;font-size:17px;font-weight:700;color:var(--ink);}
   .fld input::placeholder{color:#9AA59E;font-weight:600;}
   .fld select:focus,.fld input:focus{outline:3px solid rgba(28,70,52,.25);border-color:var(--green);}
-  .share-btn{width:100%;min-height:50px;margin-top:8px;border-radius:14px;background:#fff;border:1.5px solid var(--green);color:var(--green);font-size:16px;font-weight:900;letter-spacing:-.2px;}
+  .share-btn{width:100%;min-height:56px;margin-top:16px;border-radius:15px;background:#fff;border:2px solid var(--green);color:var(--green);font-size:18px;font-weight:900;letter-spacing:-.2px;}
   .share-btn:active{background:var(--green-soft);}
   .reset-btn{width:100%;min-height:46px;margin-top:18px;border-radius:13px;background:#F1ECE2;color:#3E4B44;font-size:15px;font-weight:800;}
   .fld input:focus::placeholder{color:transparent;}
@@ -416,13 +416,14 @@
         <p class="edit-note" id="editNote">※ 실제 예금주명은 앱에서 이체 전 꼭 확인하세요 (실명조회는 웹페이지에서 지원되지 않아요)</p>
         <p class="edit-warn" id="editWarn" role="status" hidden></p>
         <p class="edit-err" id="editErr" role="alert" hidden></p>
-        <button type="button" class="share-btn" id="shareBtn">이 계좌로 새 공유링크 만들고 복사하기</button>
-        <p class="share-out" id="shareOut" hidden></p>
         <button type="button" class="qr-btn" id="qrBtn">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3z"/><path d="M20 14v.01"/><path d="M20 20v.01"/><path d="M14 20v.01"/></svg>
           <span>이 계좌로 새 QR 만들기</span>
         </button>
         <p class="qr-hint">지금 입력된 계좌로 QR 코드와 입금방법 안내 이미지를 만들어요</p>
+        <button type="button" class="share-btn" id="shareBtn">이체가 쉬운 링크 만들기</button>
+        <p class="qr-hint">링크가 복사돼요. 카톡이나 문자에 붙여넣어 보내면, 받는 분이 눌러서 바로 이체할 수 있어요</p>
+        <p class="share-out" id="shareOut" hidden></p>
         <button type="button" class="reset-btn" id="resetBtn">계좌정보 전부 지우기</button>
       </section>
     </div>
@@ -552,7 +553,6 @@
   function renderAccount() {
     const b = bankInfo();
     const disp = String(current.number);
-    document.title = '입금 계좌 · ' + b.name + ' ' + disp + ' ' + current.holder;
     $('accBank').textContent = b.name;
     $('accNumber').textContent = disp;
     $('accHolder').textContent = current.holder;
@@ -622,13 +622,50 @@
       catch (e2) { return s; }
     }
   }
+  /* 링크용 주소 조각: #k<글자들> — 은행·계좌번호·예금주가 주소에 그대로 보이지 않게 섞어 둠
+     (비밀번호 같은 암호화는 아님 — 링크를 연 사람에게는 화면에 계좌가 보임) */
+  function mixBytes(bytes, s0, s1) {
+    let x = 0x5A170000 | (s0 << 8) | s1;
+    return bytes.map(function (b) {
+      x ^= x << 13; x ^= x >>> 17; x ^= x << 5;
+      return b ^ (x & 255);
+    });
+  }
+  /* 링크가 잘리거나 바뀌면 엉뚱한 계좌로 열리지 않게 하는 검사값(2바이트) */
+  function checkBytes(bytes) {
+    const n = bytes.reduce(function (a, b) { return (a * 257 + b) % 65521; }, 7);
+    return [n >> 8, n & 255];
+  }
+  function packAccount(f) {
+    const body = Array.from(new TextEncoder().encode([BANKS[f.bank].code, f.digits, f.holder, f.amount].join('\n')));
+    const checked = body.concat(checkBytes(body));
+    let out;
+    do {
+      const salt = crypto.getRandomValues(new Uint8Array(2));
+      const all = [salt[0], salt[1]].concat(mixBytes(checked, salt[0], salt[1]));
+      out = btoa(String.fromCharCode.apply(null, all)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    } while (/[-_]$/.test(out)); /* 끝이 기호면 메신저가 링크에서 빼는 경우가 있음 */
+    return '#k' + out;
+  }
+  function unpackAccount(text) {
+    try {
+      const all = Array.from(atob(text.replace(/-/g, '+').replace(/_/g, '/')), function (c) { return c.charCodeAt(0); });
+      const body = mixBytes(all.slice(2), all[0], all[1]);
+      const check = body.splice(-2).join();
+      if (check !== checkBytes(body).join()) return null;
+      return new TextDecoder('utf-8', { fatal: true }).decode(new Uint8Array(body)).split('\n');
+    } catch (e) { return null; }
+  }
   function applyFromHash() {
     const h = location.hash || '';
     if (h.length < 2) return false;
     const rawHash = h.charAt(0) === '#' ? h.slice(1) : h;
-    const parts = rawHash.split('/');
-    if (parts.length < 3) return false;
-    const segs = parts.map(decodeSeg);
+    const packed = rawHash.charAt(0) === 'k';
+    const segs = packed ? unpackAccount(rawHash.slice(1)) : rawHash.split('/').map(decodeSeg);
+    if (!segs || segs.length < 3) {
+      if (packed) showToast('링크가 잘렸거나 잘못됐어요. 보낸 분께 링크를 다시 받아 주세요', { warn: true, ms: 6000 });
+      return false;
+    }
     const key = bankKeyFrom(segs[0]);
     const digits = digitsOf(segs[1]);
     const holder = cleanText(segs[2], 20);
@@ -1898,17 +1935,19 @@
     } catch (e) { /* file:// 등에서는 주소만 그대로 두고 화면은 정상 동작 */ }
   }
 
-  /* 이 계좌로 새 공유링크 만들고 복사하기 — 가장 짧은 해시 주소를 복사하고 아래에 보여 줌 */
+  /* 이체가 쉬운 링크 만들기 — 계좌정보를 섞은 주소를 복사하고 아래에 보여 줌 */
   $('shareBtn').addEventListener('click', async function () {
     const f = readForm();
-    if (f.error) { showEditError(f.error); return; }
+    if (!f.error && f.digits === digitsOf(DEFAULT_ACCOUNT.number)) f.error = '계좌번호와 예금주를 먼저 입력해 주세요.';
+    if (!f.error && (f.digits.length < 6 || f.digits.length > 20)) f.error = '계좌번호 자릿수를 확인해 주세요.';
+    if (f.error) { showEditError(f.error); $('editErr').scrollIntoView({ block: 'center' }); return; }
     hideEditError();
-    const link = shareUrlFor(f);
+    const link = SHARE_BASE + packAccount(f);
     const out = $('shareOut');
     out.textContent = link;
     out.hidden = false;
     const ok = await copyRaw(link);
-    if (ok) showToast('새 공유링크를 복사했어요! 붙여넣어 공유하거나 QR로 만들 수 있어요', { ms: 3200 });
+    if (ok) showToast('링크를 복사했어요! 카톡이나 문자에 붙여넣어 보내세요', { ms: 3200 });
     else showToast('링크를 복사하지 못했어요. 아래 링크를 길게 눌러 복사해 주세요', { warn: true, ms: 3600 });
   });
 
@@ -2050,6 +2089,9 @@
   /* 없앤 옛 프리셋을 이미 저장해 둔 브라우저에서도 지움 — 직접 입력한 계좌는 id가 달라 그대로 둠 */
   ['p-woori', 'p-kb', 'p-nh', 'p-kakao'].forEach(removeSaved);
   renderSavedList();
+
+  /* 열려 있는 탭에 다른 링크를 붙여넣으면 주소의 # 뒤만 바뀌므로 다시 읽음 */
+  window.addEventListener('hashchange', function () { location.reload(); });
 
   /* ── 시작: 해시 주소(#020/...) → 예전 주소(?b=...) → 기본 계좌 순서 ── */
   if (!applyFromHash() && !applyFromQuery()) {
