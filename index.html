@@ -195,6 +195,8 @@
   /* ── 저장된 계좌 배지(기타 은행) ── */
   .b-etc{background:#3E4B44;color:#fff;}
 
+  .dl-note.edit-err{color:var(--burgundy);font-weight:800;}
+
   /* ── 이 계좌로 새 QR 만들기 버튼 ── */
   .qr-btn{width:100%;min-height:56px;margin-top:8px;border-radius:15px;background:var(--burgundy);color:#fff;font-size:18px;font-weight:900;letter-spacing:-.3px;display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 6px 14px rgba(110,20,26,.22);}
   .qr-btn:active{background:var(--burgundy-2);}
@@ -447,11 +449,10 @@
         </div>
       </section>
       <section aria-label="PDF로 저장">
-        <label class="fld" for="pdfName"><span>파일 이름 <em>(꼭 적어 주세요)</em></span>
+        <label class="fld" for="pdfName"><span>파일 이름</span>
           <input id="pdfName" name="pdfName" type="text" autocomplete="off" spellcheck="false" maxlength="40" placeholder="예: 12월 회비" required aria-describedby="pdfNameNote">
         </label>
-        <p class="edit-err" id="pdfNameErr" role="alert" hidden>파일 이름을 적어야 저장할 수 있어요.</p>
-        <p class="dl-note" id="pdfNameNote">나중에 찾기 쉬운 이름을 적은 다음, 아래 버튼을 눌러 주세요.</p>
+        <p class="dl-note" id="pdfNameNote">먼저 파일 이름을 적어주셔야 저장할 수 있어요</p>
         <button type="button" class="dl-btn" id="pdfDownloadBtn">QR 및 가이드 pdf로 저장</button>
         <p class="dl-note">위에 보이는 QR과 입금방법 안내가 A4 두 장짜리 파일 하나로 저장돼요. 그대로 인쇄해서 쓰시면 돼요.</p>
         <p class="dl-note">저장한 파일은 <b>다운로드</b> 폴더에 있어요.<br>아이폰은 ‘파일’ 앱, 갤럭시는 ‘내 파일’ 앱에서 찾아보세요.</p>
@@ -1963,7 +1964,7 @@
     gimg.width = guideCanvas.width;
     gimg.height = guideCanvas.height;
     $('pdfName').value = '';
-    $('pdfNameErr').hidden = true;
+    $('pdfNameNote').className = 'dl-note';
     qrModal.hidden = false;
     document.body.classList.add('modal-open');
     try { qrModal.querySelector('.sheet-card').scrollTop = 0; } catch (e) {}
@@ -2025,13 +2026,13 @@
   function cleanFileName(v) {
     return v.replace(/[\\/:*?"<>|\x00-\x1f]/g, '').trim().replace(/\.pdf$/i, '').replace(/^[.\s]+|[.\s]+$/g, '');
   }
-  $('pdfName').addEventListener('input', function () { $('pdfNameErr').hidden = true; });
+  $('pdfName').addEventListener('input', function () { $('pdfNameNote').className = 'dl-note'; });
   /* 큰 QR 한 쪽 + 입금방법 한 쪽 · 파일 이름을 적어야 저장 */
   $('pdfDownloadBtn').addEventListener('click', function () {
     if (!qrState) return;
     const name = cleanFileName($('pdfName').value);
     if (!name) {
-      $('pdfNameErr').hidden = false;
+      $('pdfNameNote').className = 'dl-note edit-err';
       $('pdfName').focus();
       return;
     }
