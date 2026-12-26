@@ -438,6 +438,10 @@
       <button type="button" class="sheet-x" id="qrClose" aria-label="닫기">×</button>
     </div>
     <div class="sheet-body qr-body">
+      <section aria-label="PDF로 저장">
+        <button type="button" class="dl-btn" id="pdfDownloadBtn">두 장 모두 PDF로 저장</button>
+        <p class="dl-note">A4 2쪽 · 휴대폰에서는 다운로드 폴더에 저장돼요</p>
+      </section>
       <section aria-label="입금계좌 QR">
         <div class="pv-card qr-img-card" id="qrCard">
           <img id="qrCardImg" class="qr-card-img" alt="입금계좌 QR 코드" width="900" height="1090">
@@ -1555,13 +1559,15 @@
   }
 
   /* QR 카드 PNG — 실제 계좌·예금주 그대로 표시, 헤더는 제목만 */
-  function buildQrCardCanvas(state) {
+  function buildQrCardCanvas(state, scale) {
     const W = 900;
     const hasAmt = !!(state && state.amount);
     const H = hasAmt ? 1160 : 1090;
     const c = document.createElement('canvas');
-    c.width = W; c.height = H;
+    const k = scale || 1;
+    c.width = W * k; c.height = H * k;
     const ctx = c.getContext('2d');
+    ctx.scale(k, k);
     ctx.fillStyle = '#FFFFFF';
     ctx.fillRect(0, 0, W, H);
     ctx.textAlign = 'center';
@@ -2008,6 +2014,35 @@
     return true;
   }
 
+  /* 캔버스마다 A4 한 쪽인 PDF 를 이 브라우저 안에서 만듦 (JPEG 를 그대로 넣음) · 쪽: { canvas, margin(pt) } */
+  function buildA4Pdf(pages) {
+    const PW = 595.28, PH = 841.89;
+    const objs = ['<</Type/Catalog/Pages 2 0 R>>', ''];
+    const kids = [];
+    pages.forEach(function (p) {
+      const jpg = atob(p.canvas.toDataURL('image/jpeg', 0.95).split(',')[1]);
+      const cw = p.canvas.width, ch = p.canvas.height;
+      const fit = Math.min((PW - p.margin * 2) / cw, (PH - p.margin * 2) / ch);
+      const w = cw * fit, h = ch * fit;
+      const box = [w, h, (PW - w) / 2, (PH - h) / 2].map(function (v) { return v.toFixed(2); });
+      let draw = 'q ' + box[0] + ' 0 0 ' + box[1] + ' ' + box[2] + ' ' + box[3] + ' cm /I Do Q';
+      if (p.margin) draw += ' 0.11 0.27 0.2 RG 1 w ' + box[2] + ' ' + box[3] + ' ' + box[0] + ' ' + box[1] + ' re S';
+      const n = objs.length + 1;
+      kids.push(n + ' 0 R');
+      objs.push('<</Type/Page/Parent 2 0 R/MediaBox[0 0 ' + PW + ' ' + PH + ']/Resources<</XObject<</I ' + (n + 1) + ' 0 R>>>>/Contents ' + (n + 2) + ' 0 R>>');
+      objs.push('<</Type/XObject/Subtype/Image/Width ' + cw + '/Height ' + ch + '/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ' + jpg.length + '>>\nstream\n' + jpg + '\nendstream');
+      objs.push('<</Length ' + draw.length + '>>\nstream\n' + draw + '\nendstream');
+    });
+    objs[1] = '<</Type/Pages/Count ' + kids.length + '/Kids[' + kids.join(' ') + ']>>';
+    let out = '%PDF-1.4\n%\xE2\xE3\xCF\xD3\n';
+    let xref = 'xref\n0 ' + (objs.length + 1) + '\n0000000000 65535 f \n';
+    objs.forEach(function (o, i) {
+      xref += String(out.length).padStart(10, '0') + ' 00000 n \n';
+      out += (i + 1) + ' 0 obj\n' + o + '\nendobj\n';
+    });
+    return out + xref + 'trailer\n<</Size ' + (objs.length + 1) + '/Root 1 0 R>>\nstartxref\n' + out.length + '\n%%EOF\n';
+  }
+
   function downloadDataUrl(dataUrl, filename) {
     try {
       if (!dataUrl) return false;
@@ -2017,10 +2052,10 @@
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
-      showToast('이미지 저장을 시작했어요');
+      showToast('저장을 시작했어요');
       return true;
     } catch (e) {
-      showToast('이미지를 저장하지 못했어요. 길게 눌러 저장해 주세요', { warn: true });
+      showToast('저장하지 못했어요. 이미지를 길게 눌러 저장해 주세요', { warn: true });
       return false;
     }
   }
@@ -2029,6 +2064,14 @@
   $('qrClose').addEventListener('click', closeQrModal);
   $('qrBackdrop').addEventListener('click', closeQrModal);
   $('qrBackBtn').addEventListener('click', closeQrModal);
+  $('pdfDownloadBtn').addEventListener('click', function () {
+    if (!qrState) return;
+    const pdf = buildA4Pdf([
+      { canvas: buildQrCardCanvas(qrState, 2), margin: 42 },
+      { canvas: buildGuideCanvas(qrState), margin: 0 }
+    ]);
+    downloadDataUrl('data:application/pdf;base64,' + btoa(pdf), 'sanmaru-pay-qr.pdf');
+  });
   $('qrDownloadBtn').addEventListener('click', function () {
     if (!qrState) return;
     downloadDataUrl(qrState.cardDataUrl, 'sanmaru-pay-qr.png');
