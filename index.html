@@ -163,6 +163,7 @@
   .sheet-body{padding-top:14px;}
   .sheet h4{font-size:15.5px;font-weight:900;letter-spacing:-.3px;color:var(--green);margin:0 2px 8px;}
   .sheet section + section{margin-top:18px;padding-top:16px;border-top:1.5px solid var(--line);}
+  .sheet section[hidden] + section{margin-top:0;padding-top:0;border-top:0;}
   .saved-list{display:flex;flex-direction:column;gap:8px;}
   .saved-item{display:flex;align-items:center;gap:8px;min-height:58px;background:#fff;border:1.5px solid var(--line);border-radius:15px;padding:8px 8px 8px 11px;text-align:left;box-shadow:0 2px 8px rgba(22,45,34,.04);}
   .saved-item .saved-pick{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:10px;min-height:42px;text-align:left;padding:0;}
@@ -174,7 +175,6 @@
   .saved-item .cur{flex:none;font-size:11.5px;font-weight:900;color:var(--green);background:var(--green-soft);padding:3px 8px;border-radius:999px;white-space:nowrap;}
   .saved-del{flex:none;min-width:48px;min-height:38px;padding:0 10px;border-radius:11px;background:#F1ECE2;color:#5F6E66;font-size:13.5px;font-weight:800;letter-spacing:-.2px;}
   .saved-del:active{background:#FBECEC;color:var(--burgundy);}
-  .saved-empty{margin:2px 4px;font-size:13px;font-weight:700;color:var(--muted);line-height:1.5;word-break:keep-all;}
   /* 저장 목록 아래 아주 작은 회색 안내 (v6) */
   .saved-note{margin:8px 2px 0;font-size:11px;font-weight:600;color:#9AA59E;line-height:1.45;letter-spacing:-.1px;word-break:keep-all;}
   .fld{display:block;margin-top:10px;}
@@ -183,11 +183,10 @@
   .fld select,.fld input{width:100%;min-height:50px;border:1.5px solid #C9BEA9;border-radius:13px;background:#fff;padding:10px 12px;font:inherit;font-size:17px;font-weight:700;color:var(--ink);}
   .fld input::placeholder{color:#9AA59E;font-weight:600;}
   .fld select:focus,.fld input:focus{outline:3px solid rgba(28,70,52,.25);border-color:var(--green);}
-  .apply-btn{width:100%;min-height:56px;margin-top:14px;border-radius:15px;background:var(--green);color:#fff;font-size:19px;font-weight:900;letter-spacing:-.3px;box-shadow:0 6px 14px rgba(28,70,52,.22);}
-  .apply-btn:active{background:var(--green-2);}
   .share-btn{width:100%;min-height:50px;margin-top:8px;border-radius:14px;background:#fff;border:1.5px solid var(--green);color:var(--green);font-size:16px;font-weight:900;letter-spacing:-.2px;}
   .share-btn:active{background:var(--green-soft);}
-  .reset-btn{width:100%;min-height:46px;margin-top:8px;border-radius:13px;background:#F1ECE2;color:#3E4B44;font-size:15px;font-weight:800;}
+  .reset-btn{width:100%;min-height:46px;margin-top:18px;border-radius:13px;background:#F1ECE2;color:#3E4B44;font-size:15px;font-weight:800;}
+  .fld input:focus::placeholder{color:transparent;}
   .edit-note{margin-top:12px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:9px 11px;font-size:12.5px;font-weight:700;line-height:1.45;color:#4A5A52;word-break:keep-all;}
   .edit-warn{margin-top:10px;background:#FFF4D6;border:1.5px solid #E8C96B;color:#5C4500;border-radius:12px;padding:9px 11px;font-size:13px;font-weight:800;line-height:1.45;word-break:keep-all;}
   .edit-err{margin-top:10px;background:#FBECEC;border:1.5px solid #E3B4B7;color:var(--burgundy);border-radius:12px;padding:9px 11px;font-size:13.5px;font-weight:800;}
@@ -371,13 +370,13 @@
       <button type="button" class="sheet-x" id="changeClose" aria-label="닫기">×</button>
     </div>
     <div class="sheet-body">
-      <section aria-labelledby="savedTitle">
+      <section id="savedSection" aria-labelledby="savedTitle">
         <h4 id="savedTitle">저장된 계좌로 바로 바꾸기</h4>
         <div class="saved-list" id="savedList"></div>
-        <p class="saved-note" id="savedNote">※ 변경·삭제는 현재 브라우저에만 적용돼요 (GitHub 기본값은 유지)</p>
+        <p class="saved-note" id="savedNote">※ 변경·삭제는 현재 브라우저에만 적용돼요</p>
       </section>
       <section aria-labelledby="editTitle">
-        <h4 id="editTitle">직접 입력해서 바꾸기</h4>
+        <h4 id="editTitle">계좌 직접 입력</h4>
         <label class="fld" for="editBank"><span>은행</span>
           <select id="editBank" name="editBank">
             <option value="woori">우리은행 (020)</option>
@@ -404,10 +403,10 @@
           </select>
         </label>
         <label class="fld" for="editNumber"><span>계좌번호</span>
-          <input id="editNumber" name="editNumber" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" maxlength="24" placeholder="예: 000-000">
+          <input id="editNumber" name="editNumber" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" maxlength="24" placeholder="계좌번호를 입력해주세요">
         </label>
         <label class="fld" for="editHolder"><span>예금주</span>
-          <input id="editHolder" name="editHolder" type="text" autocomplete="off" maxlength="20" placeholder="예: 홍길동">
+          <input id="editHolder" name="editHolder" type="text" autocomplete="off" maxlength="20" placeholder="예금주를 입력해주세요">
         </label>
         <label class="fld" for="editAmount"><span>금액·메모 <em>(선택)</em></span>
           <input id="editAmount" name="editAmount" type="text" autocomplete="off" maxlength="40" placeholder="예: 회비 20,000원">
@@ -415,8 +414,6 @@
         <p class="edit-note" id="editNote">※ 실제 예금주명은 앱에서 이체 전 꼭 확인하세요 (실명조회는 웹페이지에서 지원되지 않아요)</p>
         <p class="edit-warn" id="editWarn" role="status" hidden></p>
         <p class="edit-err" id="editErr" role="alert" hidden></p>
-        <button type="button" class="apply-btn" id="applyBtn">계좌이체안내 페이지를 이 계좌로 바꿔줘</button>
-        <button type="button" class="reset-btn" id="resetBtn">기존 계좌로 되돌리기</button>
         <button type="button" class="share-btn" id="shareBtn">이 계좌로 새 공유링크 만들고 복사하기</button>
         <p class="share-out" id="shareOut" hidden></p>
         <button type="button" class="qr-btn" id="qrBtn">
@@ -424,6 +421,7 @@
           <span>이 계좌로 새 QR 만들기</span>
         </button>
         <p class="qr-hint">지금 입력된 계좌로 QR 코드와 입금방법 안내 이미지를 만들어요</p>
+        <button type="button" class="reset-btn" id="resetBtn">계좌정보 전부 지우기</button>
       </section>
     </div>
   </div>
@@ -657,10 +655,6 @@
     kakaobank: 'b-kakaobank', kbank: 'b-kbank', tossbank: 'b-tossbank'
   };
 
-  function newSavedId() {
-    savedSeq += 1;
-    return 'c' + Date.now().toString(36) + savedSeq.toString(36);
-  }
   function normalizeSavedItem(x, fallbackId) {
     if (!x || typeof x !== 'object') return null;
     const bank = bankKeyFrom(x.bank);
@@ -730,55 +724,15 @@
     for (let i = 0; i < savedList.length; i++) if (savedList[i].id === id) return savedList[i];
     return null;
   }
-  function upsertSaved(f) {
-    const digits = digitsOf(f.number);
-    for (let i = 0; i < savedList.length; i++) {
-      const c = savedList[i];
-      if (c.bank === f.bank && digitsOf(c.number) === digits && c.holder === f.holder) {
-        c.number = f.number;
-        c.amount = f.amount;
-        persistSavedList();
-        return c;
-      }
-    }
-    const item = { id: newSavedId(), bank: f.bank, number: f.number, holder: f.holder, amount: f.amount };
-    savedList.push(item);
-    while (savedList.length > MAX_SAVED) savedList.shift();
-    persistSavedList();
-    return item;
-  }
   function removeSaved(id) {
     savedList = savedList.filter(function (c) { return c.id !== id; });
-    persistSavedList();
-  }
-  function ensureDefaultSaved() {
-    const d = normalizeSavedItem({ bank: DEFAULT_ACCOUNT.bank, number: DEFAULT_ACCOUNT.number, holder: DEFAULT_ACCOUNT.holder, amount: DEFAULT_ACCOUNT.amount }, 'p-default');
-    if (!d) return;
-    const exists = savedList.some(function (c) {
-      return c.bank === d.bank && digitsOf(c.number) === digitsOf(d.number) && c.holder === d.holder;
-    });
-    if (exists) return;
-    let preset = null;
-    for (let i = 0; i < PRESET_SAVED.length; i++) {
-      const p = normalizeSavedItem(PRESET_SAVED[i], PRESET_SAVED[i].id);
-      if (p && p.bank === d.bank && digitsOf(p.number) === digitsOf(d.number) && p.holder === d.holder) { preset = p; break; }
-    }
-    savedList.unshift(preset || d);
-    while (savedList.length > MAX_SAVED) savedList.pop();
     persistSavedList();
   }
   function renderSavedList() {
     const list = $('savedList');
     if (!list) return;
     while (list.firstChild) list.removeChild(list.firstChild);
-    if (!savedList.length) {
-      const empty = document.createElement('p');
-      empty.className = 'saved-empty';
-      empty.id = 'savedEmpty';
-      empty.textContent = '저장된 계좌가 없어요. 아래에서 직접 입력하거나 ‘기존 계좌로 되돌리기’를 누르면 기본 계좌로 돌아가요.';
-      list.appendChild(empty);
-      return;
-    }
+    $('savedSection').hidden = !savedList.length;
     savedList.forEach(function (c) {
       const wrap = document.createElement('div');
       wrap.className = 'saved-item';
@@ -1812,10 +1766,24 @@
     el.hidden = true;
   }
 
+  function setPrefill(id, value) {
+    $(id).value = value;
+    $(id).dataset.prefill = value;
+  }
+  /* 미리 채워진 값은 처음 누를 때만 비움 — 직접 입력한 값은 다시 눌러도 그대로 */
+  ['editNumber', 'editHolder'].forEach(function (id) {
+    $(id).addEventListener('focus', function () {
+      if (this.value && this.value === this.dataset.prefill) { this.value = ''; refreshNumberWarn(); }
+      this.dataset.prefill = '';
+    });
+  });
+
   function openModal() {
     $('editBank').value = current.bank;
-    $('editNumber').value = String(current.number);
-    $('editHolder').value = current.holder;
+    /* 예시 계좌면 빈칸(안내 문구)으로, 실제 계좌면 채워 두고 누르면 비움 */
+    const example = isDefaultAccount(current);
+    setPrefill('editNumber', example ? '' : String(current.number));
+    setPrefill('editHolder', example ? '' : current.holder);
     $('editAmount').value = current.amount;
     hideEditError();
     refreshNumberWarn();
@@ -1877,10 +1845,12 @@
   /* 직접 입력한 값 읽기 · 검사 */
   function readForm() {
     const bank = $('editBank').value;
-    const rawNumber = $('editNumber').value;
+    /* 계좌번호·예금주가 모두 비어 있으면 예시 계좌로 */
+    const blank = !$('editNumber').value.trim() && !$('editHolder').value.trim();
+    const rawNumber = blank ? DEFAULT_ACCOUNT.number : $('editNumber').value;
     const digits = digitsOf(rawNumber);
     const number = cleanNumber(rawNumber);
-    const holder = cleanText($('editHolder').value, 20);
+    const holder = blank ? DEFAULT_ACCOUNT.holder : cleanText($('editHolder').value, 20);
     const amount = cleanText($('editAmount').value, 40);
     if (!Object.prototype.hasOwnProperty.call(BANKS, bank)) return { error: '은행을 선택해 주세요.' };
     if (!digits.length) return { error: '계좌번호를 숫자로 입력해 주세요.' };
@@ -1925,24 +1895,6 @@
     } catch (e) { /* file:// 등에서는 주소만 그대로 두고 화면은 정상 동작 */ }
   }
 
-  /* 계좌이체안내 페이지를 이 계좌로 바꿔줘: 화면·복사·딥링크 즉시 갱신 + 주소 갱신 (형식 경고는 막지 않고 함께 안내)
-     · 바꾼 계좌는 localStorage 저장 목록에도 추가/갱신 */
-  $('applyBtn').addEventListener('click', function () {
-    const f = readForm();
-    if (f.error) { showEditError(f.error); return; }
-    hideEditError();
-    const custom = !isDefaultAccount(f);
-    setAccount({ bank: f.bank, number: f.number, holder: f.holder, amount: f.amount }, { custom: custom });
-    upsertSaved(f);
-    renderSavedList();
-    refreshSavedCur();
-    updateUrlForCurrent();
-    resetCopyLabels();
-    closeModal();
-    if (f.warn) showToast('계좌정보를 바꿨어요. ' + f.warn, { ms: 3600 });
-    else showToast('계좌정보를 바꿨어요. 계좌번호 복사와 앱 열기도 새 계좌로 동작해요');
-  });
-
   /* 이 계좌로 새 공유링크 만들고 복사하기 — 가장 짧은 해시 주소를 복사하고 아래에 보여 줌 */
   $('shareBtn').addEventListener('click', async function () {
     const f = readForm();
@@ -1957,16 +1909,17 @@
     else showToast('링크를 복사하지 못했어요. 아래 링크를 길게 눌러 복사해 주세요', { warn: true, ms: 3600 });
   });
 
-  /* 기존 계좌로 되돌리기 — 기본 계좌로 되돌리고 주소의 계좌 지정을 지움 */
+  /* 계좌정보 전부 지우기 — 입력칸 · 화면의 계좌(예시로) · 주소의 계좌 · 이 브라우저에 저장된 계좌 */
   $('resetBtn').addEventListener('click', function () {
+    if (savedList.length && !window.confirm('저장된 계좌 ' + savedList.length + '개도 함께 지워지고 되돌릴 수 없어요. 모두 지울까요?')) return;
+    savedList = [];
+    persistSavedList();
+    try { localStorage.removeItem(LEGACY_STORAGE_KEY); } catch (e) { /* 저장소 차단 환경 */ }
     setAccount(DEFAULT_ACCOUNT, { custom: false });
-    try { history.replaceState(null, '', LOAD_PATH); } catch (e) {}
-    ensureDefaultSaved();
-    renderSavedList();
-    refreshSavedCur();
+    updateUrlForCurrent();
     resetCopyLabels();
-    closeModal();
-    showToast('기존 계좌로 되돌렸어요');
+    openModal();
+    showToast('계좌정보를 모두 지웠어요');
   });
 
   /* ── 이 계좌로 새 QR 만들기: 지금 입력된 계좌로 미리보기(QR 이미지 · 입금방법 안내) 열기
