@@ -444,15 +444,15 @@
         <div class="pv-card qr-img-card" id="qrCard">
           <img id="qrCardImg" class="qr-card-img" alt="입금계좌 QR 코드" width="900" height="1090">
         </div>
-        <button type="button" class="dl-btn" id="qrDownloadBtn">QR 이미지 저장</button>
-        <p class="dl-note" id="qrDlNote">아이폰. 이미지를 길게 눌러 저장하세요 위 버튼을 누르시면 파일에 저장됩니다</p>
+        <button type="button" class="dl-btn" id="qrDownloadBtn">QR PDF로 저장</button>
+        <p class="dl-note" id="qrDlNote">A4 1쪽 · 사진으로 저장하려면 이미지를 길게 누르세요</p>
       </section>
       <section aria-label="입금방법 안내">
         <div class="pv-card qr-img-card" id="guideCard">
           <img id="guideCardImg" class="qr-card-img" alt="입금방법 안내" width="1654" height="2339">
         </div>
-        <button type="button" class="dl-btn" id="guideDownloadBtn">입금방법 이미지 저장</button>
-        <p class="dl-note" id="guideDlNote">아이폰. 이미지를 길게 눌러 저장하세요 위 버튼을 누르시면 파일에 저장됩니다</p>
+        <button type="button" class="dl-btn" id="guideDownloadBtn">입금방법 PDF로 저장</button>
+        <p class="dl-note" id="guideDlNote">A4 1쪽 · 사진으로 저장하려면 이미지를 길게 누르세요</p>
       </section>
       <button type="button" class="back-btn" id="qrBackBtn">← 계좌정보 변경으로 돌아가기</button>
     </div>
@@ -1396,7 +1396,7 @@
   })();
 
   /* ══════════════════════════════════════════════════════════════
-     QR 미리보기 · 이미지 저장 — 모두 브라우저 안에서만 처리, 서버 호출 없음
+     QR 미리보기 · PDF 저장 — 모두 브라우저 안에서만 처리, 서버 호출 없음
      ══════════════════════════════════════════════════════════════ */
   const QR_QUIET = 4;
   const CV_FONT = '"Noto Sans CJK KR","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif';
@@ -1624,7 +1624,7 @@
   /* 입금방법 안내 PNG — A4 세로 합본 포스터(1654×2339, 200dpi · 210:297=√2)
      · 상단: 실제 스캔 가능한 QR + 계좌정보(은행 · 계좌번호 · 예금주, 메모 있으면 한 줄 더)
      · 하단: 입금방법 안내 6단계(줄바꿈 2·1·2·1·1·1 — 1단계 보조줄은 작게) + 하단 빨간 확인 바
-     · 화면의 <img id="guideCardImg"> 와 '입금방법 이미지 저장' PNG 가 이 이미지 그대로 */
+     · 화면의 <img id="guideCardImg"> 와 '입금방법 PDF로 저장' 이 이 이미지 그대로 */
   function buildGuideCanvas(state) {
     const W = 1654;
     const H = 2339;
@@ -1924,7 +1924,7 @@
 
   /* ── 이 계좌로 새 QR 만들기: 지금 입력된 계좌로 미리보기(QR 이미지 · 입금방법 안내) 열기
      · QR 카드와 입금방법 안내 카드 모두 실제 <img src="data:image/png;base64,..."> 로 그려서
-       아이폰에서 길게 눌러 저장 가능 · '이미지 저장' 버튼은 그 화면 이미지와 같은 PNG 를 저장
+       아이폰에서 길게 눌러 저장 가능 · 저장 버튼은 같은 내용을 PDF 로 저장
      · 아래에 열려 있는 '계좌정보 변경' 시트는 그대로 두고 그 위에 겹쳐 엽니다 ── */
   function openQrPreviewFromForm() {
     const f = readForm();
@@ -2017,21 +2017,22 @@
   $('qrClose').addEventListener('click', closeQrModal);
   $('qrBackdrop').addEventListener('click', closeQrModal);
   $('qrBackBtn').addEventListener('click', closeQrModal);
-  $('pdfDownloadBtn').addEventListener('click', function () {
+  /* 파일 이름: 예금주명-은행명-종류.pdf (파일 이름에 못 쓰는 글자는 뺌) */
+  function savePdf(kind, pagesOf) {
     if (!qrState) return;
-    const pdf = buildA4Pdf([
-      { canvas: buildQrCardCanvas(qrState, 2), margin: 42 },
-      { canvas: buildGuideCanvas(qrState), margin: 0 }
-    ]);
-    downloadDataUrl('data:application/pdf;base64,' + btoa(pdf), 'sanmaru-pay-qr.pdf');
+    const name = [qrState.holder, qrState.bankName, kind].join('-').replace(/[\\/:*?"<>|\x00-\x1f]/g, '');
+    downloadDataUrl('data:application/pdf;base64,' + btoa(buildA4Pdf(pagesOf(qrState))), name + '.pdf');
+  }
+  function qrPage(st) { return { canvas: buildQrCardCanvas(st, 2), margin: 42 }; }
+  function guidePage(st) { return { canvas: buildGuideCanvas(st), margin: 0 }; }
+  $('pdfDownloadBtn').addEventListener('click', function () {
+    savePdf('QR과입금방법', function (st) { return [qrPage(st), guidePage(st)]; });
   });
   $('qrDownloadBtn').addEventListener('click', function () {
-    if (!qrState) return;
-    downloadDataUrl(qrState.cardDataUrl, 'sanmaru-pay-qr.png');
+    savePdf('QR', function (st) { return [qrPage(st)]; });
   });
   $('guideDownloadBtn').addEventListener('click', function () {
-    if (!qrState) return;
-    downloadDataUrl(qrState.guideDataUrl, 'sanmaru-pay-guide.png');
+    savePdf('입금방법', function (st) { return [guidePage(st)]; });
   });
 
   window.addEventListener('resize', fitNumber);
