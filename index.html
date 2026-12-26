@@ -183,14 +183,15 @@
   .fld select,.fld input{width:100%;min-height:50px;border:1.5px solid #C9BEA9;border-radius:13px;background:#fff;padding:10px 12px;font:inherit;font-size:17px;font-weight:700;color:var(--ink);}
   .fld input::placeholder{color:#9AA59E;font-weight:600;}
   .fld select:focus,.fld input:focus{outline:3px solid rgba(28,70,52,.25);border-color:var(--green);}
-  .share-btn{width:100%;min-height:56px;margin-top:16px;border-radius:15px;background:#fff;border:2px solid var(--green);color:var(--green);font-size:18px;font-weight:900;letter-spacing:-.2px;}
-  .share-btn:active{background:var(--green-soft);}
+  /* 이름에 share 를 쓰면 광고 차단기(Fanboy·AdGuard 소셜 목록)가 버튼을 숨김 */
+  .easy-btn{width:100%;min-height:56px;margin-top:16px;border-radius:15px;background:#fff;border:2px solid var(--green);color:var(--green);font-size:18px;font-weight:900;letter-spacing:-.2px;}
+  .easy-btn:active{background:var(--green-soft);}
   .reset-btn{width:100%;min-height:46px;margin-top:18px;border-radius:13px;background:#F1ECE2;color:#3E4B44;font-size:15px;font-weight:800;}
   .fld input:focus::placeholder{color:transparent;}
   .edit-note{margin-top:12px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:9px 11px;font-size:12.5px;font-weight:700;line-height:1.45;color:#4A5A52;word-break:keep-all;}
   .edit-warn{margin-top:10px;background:#FFF4D6;border:1.5px solid #E8C96B;color:#5C4500;border-radius:12px;padding:9px 11px;font-size:13px;font-weight:800;line-height:1.45;word-break:keep-all;}
   .edit-err{margin-top:10px;background:#FBECEC;border:1.5px solid #E3B4B7;color:var(--burgundy);border-radius:12px;padding:9px 11px;font-size:13.5px;font-weight:800;}
-  .share-out{margin-top:10px;background:#fff;border:1.5px dashed #C9BEA9;border-radius:12px;padding:9px 11px;font-size:12.5px;font-weight:700;color:#2A3A32;word-break:break-all;user-select:all;-webkit-user-select:all;}
+  .easy-out{margin-top:10px;background:#fff;border:1.5px dashed #C9BEA9;border-radius:12px;padding:9px 11px;font-size:12.5px;font-weight:700;color:#2A3A32;word-break:break-all;user-select:all;-webkit-user-select:all;}
 
   /* ── 저장된 계좌 배지(기타 은행) ── */
   .b-etc{background:#3E4B44;color:#fff;}
@@ -421,9 +422,9 @@
           <span>이 계좌로 새 QR 만들기</span>
         </button>
         <p class="qr-hint">지금 입력된 계좌로 QR 코드와 입금방법 안내 이미지를 만들어요</p>
-        <button type="button" class="share-btn" id="shareBtn">이체가 쉬운 링크 만들기</button>
+        <button type="button" class="easy-btn" id="easyBtn">이체가 쉬운 링크 만들기</button>
         <p class="qr-hint">링크가 복사돼요. 카톡이나 문자에 붙여넣어 보내면, 받는 분이 눌러서 바로 이체할 수 있어요</p>
-        <p class="share-out" id="shareOut" hidden></p>
+        <p class="easy-out" id="easyOut" hidden></p>
         <button type="button" class="reset-btn" id="resetBtn">계좌정보 전부 지우기</button>
       </section>
     </div>
@@ -1827,8 +1828,8 @@
     $('editAmount').value = current.amount;
     hideEditError();
     refreshNumberWarn();
-    $('shareOut').hidden = true;
-    $('shareOut').textContent = '';
+    $('easyOut').hidden = true;
+    $('easyOut').textContent = '';
     renderSavedList();
     refreshSavedCur();
     modal.hidden = false;
@@ -1936,14 +1937,14 @@
   }
 
   /* 이체가 쉬운 링크 만들기 — 계좌정보를 섞은 주소를 복사하고 아래에 보여 줌 */
-  $('shareBtn').addEventListener('click', async function () {
+  $('easyBtn').addEventListener('click', async function () {
     const f = readForm();
     if (!f.error && f.digits === digitsOf(DEFAULT_ACCOUNT.number)) f.error = '계좌번호와 예금주를 먼저 입력해 주세요.';
     if (!f.error && (f.digits.length < 6 || f.digits.length > 20)) f.error = '계좌번호 자릿수를 확인해 주세요.';
     if (f.error) { showEditError(f.error); $('editErr').scrollIntoView({ block: 'center' }); return; }
     hideEditError();
     const link = SHARE_BASE + packAccount(f);
-    const out = $('shareOut');
+    const out = $('easyOut');
     out.textContent = link;
     out.hidden = false;
     const ok = await copyRaw(link);
