@@ -212,7 +212,7 @@
   .qr-card-img{display:block;width:100%;height:auto;-webkit-touch-callout:default;user-select:auto;-webkit-user-select:auto;}
   .dl-btn{width:100%;min-height:52px;margin-top:10px;border-radius:14px;background:var(--green);color:#fff;font-size:16.5px;font-weight:900;letter-spacing:-.2px;box-shadow:0 5px 12px rgba(28,70,52,.2);}
   .dl-btn:active{background:var(--green-2);}
-  .dl-note{margin:8px 2px 0;text-align:center;font-size:12px;font-weight:700;color:var(--muted);line-height:1.45;word-break:keep-all;}
+  .dl-note{margin:8px 2px 0;text-align:center;font-size:13.5px;font-weight:700;color:var(--muted);line-height:1.45;word-break:keep-all;}
   .back-btn{width:100%;min-height:52px;margin-top:22px;border-radius:15px;background:#F1ECE2;color:#2A3A32;font-size:16px;font-weight:900;letter-spacing:-.2px;}
   .back-btn:active{background:#E7E0D2;}
 
@@ -436,27 +436,24 @@
       <button type="button" class="sheet-x" id="qrClose" aria-label="닫기">×</button>
     </div>
     <div class="sheet-body qr-body">
-      <section aria-label="PDF로 저장">
-        <label class="fld" for="pdfName"><span>파일 이름 <em>(선택)</em></span>
-          <input id="pdfName" name="pdfName" type="text" autocomplete="off" spellcheck="false" maxlength="40" aria-describedby="pdfNameNote">
-        </label>
-        <p class="dl-note" id="pdfNameNote">뒤에 -QR, -입금방법이 자동으로 붙어요 · 비워 두면 흐린 글자대로 저장돼요</p>
-        <button type="button" class="dl-btn" id="pdfDownloadBtn">두 장 모두 PDF로 저장</button>
-        <p class="dl-note">A4 2쪽 · 휴대폰에서는 다운로드 폴더에 저장돼요</p>
-      </section>
       <section aria-label="입금계좌 QR">
         <div class="pv-card qr-img-card" id="qrCard">
           <img id="qrCardImg" class="qr-card-img" alt="입금계좌 QR 코드" width="900" height="1090">
         </div>
-        <button type="button" class="dl-btn" id="qrDownloadBtn">QR PDF로 저장</button>
-        <p class="dl-note" id="qrDlNote">A4 1쪽 · 사진으로 저장하려면 이미지를 길게 누르세요</p>
       </section>
       <section aria-label="입금방법 안내">
         <div class="pv-card qr-img-card" id="guideCard">
           <img id="guideCardImg" class="qr-card-img" alt="입금방법 안내" width="1654" height="2339">
         </div>
-        <button type="button" class="dl-btn" id="guideDownloadBtn">입금방법 PDF로 저장</button>
-        <p class="dl-note" id="guideDlNote">A4 1쪽 · 사진으로 저장하려면 이미지를 길게 누르세요</p>
+      </section>
+      <section aria-label="PDF로 저장">
+        <label class="fld" for="pdfName"><span>파일 이름 <em>(선택)</em></span>
+          <input id="pdfName" name="pdfName" type="text" autocomplete="off" spellcheck="false" maxlength="40" placeholder="예: 12월 회비" aria-describedby="pdfNameNote">
+        </label>
+        <p class="dl-note" id="pdfNameNote">나중에 찾기 쉬운 이름을 적어 주세요.<br>적지 않으면 ‘<span id="pdfDefaultName"></span>’ 이름으로 저장돼요.</p>
+        <button type="button" class="dl-btn" id="pdfDownloadBtn">QR 및 가이드 pdf로 저장</button>
+        <p class="dl-note">위에 보이는 QR과 입금방법 안내가 A4 두 장짜리 파일 하나로 저장돼요. 그대로 인쇄해서 쓰시면 돼요.</p>
+        <p class="dl-note">저장한 파일은 <b>다운로드</b> 폴더에 있어요.<br>아이폰은 ‘파일’ 앱, 갤럭시는 ‘내 파일’ 앱에서 찾아보세요.</p>
       </section>
       <button type="button" class="back-btn" id="qrBackBtn">← 계좌정보 변경으로 돌아가기</button>
     </div>
@@ -1628,7 +1625,7 @@
   /* 입금방법 안내 PNG — A4 세로 합본 포스터(1654×2339, 200dpi · 210:297=√2)
      · 상단: 실제 스캔 가능한 QR + 계좌정보(은행 · 계좌번호 · 예금주, 메모 있으면 한 줄 더)
      · 하단: 입금방법 안내 6단계(줄바꿈 2·1·2·1·1·1 — 1단계 보조줄은 작게) + 하단 빨간 확인 바
-     · 화면의 <img id="guideCardImg"> 와 '입금방법 PDF로 저장' 이 이 이미지 그대로 */
+     · 화면의 <img id="guideCardImg"> 와 저장되는 PDF 둘째 쪽이 이 이미지 그대로 */
   function buildGuideCanvas(state) {
     const W = 1654;
     const H = 2339;
@@ -1965,7 +1962,7 @@
     gimg.width = guideCanvas.width;
     gimg.height = guideCanvas.height;
     $('pdfName').value = '';
-    $('pdfName').placeholder = cleanFileName(f.holder + '-' + b.name);
+    $('pdfDefaultName').textContent = cleanFileName(f.holder + '-' + b.name);
     qrModal.hidden = false;
     document.body.classList.add('modal-open');
     try { qrModal.querySelector('.sheet-card').scrollTop = 0; } catch (e) {}
@@ -2023,25 +2020,19 @@
   $('qrClose').addEventListener('click', closeQrModal);
   $('qrBackdrop').addEventListener('click', closeQrModal);
   $('qrBackBtn').addEventListener('click', closeQrModal);
-  /* 파일 이름: 직접 적은 이름(없으면 예금주명-은행명)-종류.pdf · 파일 이름에 못 쓰는 글자는 뺌 */
+  /* 파일 이름에 못 쓰는 글자와 끝의 .pdf 는 뺌 */
   function cleanFileName(v) {
     return v.replace(/[\\/:*?"<>|\x00-\x1f]/g, '').trim().replace(/\.pdf$/i, '').replace(/^[.\s]+|[.\s]+$/g, '');
   }
-  function savePdf(kind, pagesOf) {
-    if (!qrState) return;
-    const name = (cleanFileName($('pdfName').value) || $('pdfName').placeholder) + '-' + kind;
-    downloadDataUrl('data:application/pdf;base64,' + btoa(buildA4Pdf(pagesOf(qrState))), name + '.pdf');
-  }
-  function qrPage(st) { return { canvas: buildQrCardCanvas(st, 2), margin: 42 }; }
-  function guidePage(st) { return { canvas: buildGuideCanvas(st), margin: 0 }; }
+  /* 큰 QR 한 쪽 + 입금방법 한 쪽 · 이름을 적지 않으면 예금주명-은행명 */
   $('pdfDownloadBtn').addEventListener('click', function () {
-    savePdf('QR과입금방법', function (st) { return [qrPage(st), guidePage(st)]; });
-  });
-  $('qrDownloadBtn').addEventListener('click', function () {
-    savePdf('QR', function (st) { return [qrPage(st)]; });
-  });
-  $('guideDownloadBtn').addEventListener('click', function () {
-    savePdf('입금방법', function (st) { return [guidePage(st)]; });
+    if (!qrState) return;
+    const name = cleanFileName($('pdfName').value) || $('pdfDefaultName').textContent;
+    const pdf = buildA4Pdf([
+      { canvas: buildQrCardCanvas(qrState, 2), margin: 42 },
+      { canvas: buildGuideCanvas(qrState), margin: 0 }
+    ]);
+    downloadDataUrl('data:application/pdf;base64,' + btoa(pdf), name + '.pdf');
   });
 
   window.addEventListener('resize', fitNumber);
