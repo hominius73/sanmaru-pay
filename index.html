@@ -447,10 +447,11 @@
         </div>
       </section>
       <section aria-label="PDF로 저장">
-        <label class="fld" for="pdfName"><span>파일 이름 <em>(선택)</em></span>
-          <input id="pdfName" name="pdfName" type="text" autocomplete="off" spellcheck="false" maxlength="40" placeholder="예: 12월 회비" aria-describedby="pdfNameNote">
+        <label class="fld" for="pdfName"><span>파일 이름 <em>(꼭 적어 주세요)</em></span>
+          <input id="pdfName" name="pdfName" type="text" autocomplete="off" spellcheck="false" maxlength="40" placeholder="예: 12월 회비" required aria-describedby="pdfNameNote">
         </label>
-        <p class="dl-note" id="pdfNameNote">나중에 찾기 쉬운 이름을 적어 주세요.<br>적지 않으면 ‘<span id="pdfDefaultName"></span>’ 이름으로 저장돼요.</p>
+        <p class="edit-err" id="pdfNameErr" role="alert" hidden>파일 이름을 적어야 저장할 수 있어요.</p>
+        <p class="dl-note" id="pdfNameNote">나중에 찾기 쉬운 이름을 적은 다음, 아래 버튼을 눌러 주세요.</p>
         <button type="button" class="dl-btn" id="pdfDownloadBtn">QR 및 가이드 pdf로 저장</button>
         <p class="dl-note">위에 보이는 QR과 입금방법 안내가 A4 두 장짜리 파일 하나로 저장돼요. 그대로 인쇄해서 쓰시면 돼요.</p>
         <p class="dl-note">저장한 파일은 <b>다운로드</b> 폴더에 있어요.<br>아이폰은 ‘파일’ 앱, 갤럭시는 ‘내 파일’ 앱에서 찾아보세요.</p>
@@ -1407,7 +1408,7 @@
        각 줄 { text, marks: [[강조할 글자, 강조코드], ...], note: true(작은 보조 문구) }
      · GUIDE_MARK = 강조 코드별 색·굵기·크기 — 절제된 강조(한 줄에 핵심 1~2곳만)
          n 일반 #14231C 500 · d 굵은 먹색 #14231C 800 · b 버건디 #8C1B22 800
-         a 앰버브라운 #8A5810 800(노란 안내창) · g 초록 #1C4634 800(확인해요·넣고·까지!)
+         a 앰버브라운 #8A5810 800(노란 안내창) · g 초록 #1C4634 800(꼭 확인하세요·입력하고·까지!)
          m 작은 은은한 버건디 #9A4348 500 44px — '(사진 찍지 마세요)' 보조 문구
      · 줄바꿈: 1단계 2줄(안내 + 보조) · 2단계 1줄 · 3단계 2줄 · 4~6단계 1줄
      · 하단 빨간 확인 바는 인쇄용 6장 PDF 와 같은 '“은행명·예금주 확인” · “이체완료 확인”' */
@@ -1425,10 +1426,10 @@
       { text: '계좌번호가 복사되고 은행앱이 열려요', marks: [['계좌번호가 복사되고', 'b']] }
     ],
     [
-      { text: '은행명과 예금주가 맞는지 확인해요', marks: [['은행명과 예금주', 'b'], ['확인해요', 'g']] }
+      { text: '은행명과 예금주가 맞는지 꼭 확인하세요', marks: [['은행명과 예금주', 'b'], ['꼭 확인하세요', 'g']] }
     ],
     [
-      { text: '금액을 넣고 보내요', marks: [['넣고', 'g']] }
+      { text: '금액을 입력하고 보내요', marks: [['입력하고', 'g']] }
     ],
     [
       { text: '이체완료 확인까지!', marks: [['까지!', 'g']] }
@@ -1962,7 +1963,7 @@
     gimg.width = guideCanvas.width;
     gimg.height = guideCanvas.height;
     $('pdfName').value = '';
-    $('pdfDefaultName').textContent = cleanFileName(f.holder + '-' + b.name);
+    $('pdfNameErr').hidden = true;
     qrModal.hidden = false;
     document.body.classList.add('modal-open');
     try { qrModal.querySelector('.sheet-card').scrollTop = 0; } catch (e) {}
@@ -2024,10 +2025,16 @@
   function cleanFileName(v) {
     return v.replace(/[\\/:*?"<>|\x00-\x1f]/g, '').trim().replace(/\.pdf$/i, '').replace(/^[.\s]+|[.\s]+$/g, '');
   }
-  /* 큰 QR 한 쪽 + 입금방법 한 쪽 · 이름을 적지 않으면 예금주명-은행명 */
+  $('pdfName').addEventListener('input', function () { $('pdfNameErr').hidden = true; });
+  /* 큰 QR 한 쪽 + 입금방법 한 쪽 · 파일 이름을 적어야 저장 */
   $('pdfDownloadBtn').addEventListener('click', function () {
     if (!qrState) return;
-    const name = cleanFileName($('pdfName').value) || $('pdfDefaultName').textContent;
+    const name = cleanFileName($('pdfName').value);
+    if (!name) {
+      $('pdfNameErr').hidden = false;
+      $('pdfName').focus();
+      return;
+    }
     const pdf = buildA4Pdf([
       { canvas: buildQrCardCanvas(qrState, 2), margin: 42 },
       { canvas: buildGuideCanvas(qrState), margin: 0 }
