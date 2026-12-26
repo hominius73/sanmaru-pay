@@ -437,6 +437,10 @@
     </div>
     <div class="sheet-body qr-body">
       <section aria-label="PDF로 저장">
+        <label class="fld" for="pdfName"><span>파일 이름 <em>(선택)</em></span>
+          <input id="pdfName" name="pdfName" type="text" autocomplete="off" spellcheck="false" maxlength="40" aria-describedby="pdfNameNote">
+        </label>
+        <p class="dl-note" id="pdfNameNote">뒤에 -QR, -입금방법이 자동으로 붙어요 · 비워 두면 흐린 글자대로 저장돼요</p>
         <button type="button" class="dl-btn" id="pdfDownloadBtn">두 장 모두 PDF로 저장</button>
         <p class="dl-note">A4 2쪽 · 휴대폰에서는 다운로드 폴더에 저장돼요</p>
       </section>
@@ -1960,6 +1964,8 @@
     gimg.src = guideUrl;
     gimg.width = guideCanvas.width;
     gimg.height = guideCanvas.height;
+    $('pdfName').value = '';
+    $('pdfName').placeholder = cleanFileName(f.holder + '-' + b.name);
     qrModal.hidden = false;
     document.body.classList.add('modal-open');
     try { qrModal.querySelector('.sheet-card').scrollTop = 0; } catch (e) {}
@@ -2017,10 +2023,13 @@
   $('qrClose').addEventListener('click', closeQrModal);
   $('qrBackdrop').addEventListener('click', closeQrModal);
   $('qrBackBtn').addEventListener('click', closeQrModal);
-  /* 파일 이름: 예금주명-은행명-종류.pdf (파일 이름에 못 쓰는 글자는 뺌) */
+  /* 파일 이름: 직접 적은 이름(없으면 예금주명-은행명)-종류.pdf · 파일 이름에 못 쓰는 글자는 뺌 */
+  function cleanFileName(v) {
+    return v.replace(/[\\/:*?"<>|\x00-\x1f]/g, '').trim().replace(/\.pdf$/i, '').replace(/^[.\s]+|[.\s]+$/g, '');
+  }
   function savePdf(kind, pagesOf) {
     if (!qrState) return;
-    const name = [qrState.holder, qrState.bankName, kind].join('-').replace(/[\\/:*?"<>|\x00-\x1f]/g, '');
+    const name = (cleanFileName($('pdfName').value) || $('pdfName').placeholder) + '-' + kind;
     downloadDataUrl('data:application/pdf;base64,' + btoa(buildA4Pdf(pagesOf(qrState))), name + '.pdf');
   }
   function qrPage(st) { return { canvas: buildQrCardCanvas(st, 2), margin: 42 }; }
